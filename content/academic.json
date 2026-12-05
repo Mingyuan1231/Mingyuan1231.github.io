@@ -115,6 +115,12 @@
   ],
   "talks": [
     {
+      "date": "December 2026",
+      "title": "Sequence Control in Partial Graph-State Distillation",
+      "event": "ECE Seminar, University of Arizona",
+      "location": "Tucson, AZ"
+    },
+    {
       "date": "November 2026",
       "title": "Structure and Control in Quantum States and Codes",
       "event": "Invited talk, Virginia Tech",
