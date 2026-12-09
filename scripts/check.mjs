@@ -47,7 +47,16 @@ for (const p of papers) {
   if (p.journal) {
     assert.match(citation,/@article\{/);
     assert.match(html,/name="citation_journal_title"/);
-    assert.equal(schema.isPartOf.isPartOf.isPartOf.name,p.journal);
+    if (p.issue) {
+      assert.equal(schema.isPartOf.issueNumber,p.issue);
+      assert.ok(citation.includes(`number = {${p.issue}}`));
+    } else {
+      assert.doesNotMatch(citation,/^\s*number\s*=/m);
+      assert.doesNotMatch(html,/name="citation_issue"/);
+    }
+    const volume = p.issue ? schema.isPartOf.isPartOf : schema.isPartOf;
+    assert.equal(volume.volumeNumber,p.volume);
+    assert.equal(volume.isPartOf.name,p.journal);
     assert.ok(citation.includes(`pages = {${(p.pages || p.articleNumber).replace('–','--')}}`));
   } else {
     assert.match(citation,/@misc\{/);

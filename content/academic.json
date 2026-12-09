@@ -68,7 +68,7 @@
     },
     {
       "title": "GHZ-preserving gates and distillation circuits",
-      "status": "Accepted for publication in Quantum",
+      "status": "Published in Quantum",
       "url": "/publications/ghz-preserving-gates/",
       "points": [
         "Derived an affine binary representation of GHZ-basis labels and the action of preserving gates, enabling O(1) online label updates.",

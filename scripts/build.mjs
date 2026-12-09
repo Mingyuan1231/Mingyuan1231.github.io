@@ -63,10 +63,13 @@ function paperStatus(p) {
   return p.submittedTo ? `${p.status} · submitted to ${p.submittedTo}` : p.status;
 }
 function publicationReference(p) {
-  return p.journal ? `<em>${esc(p.journal)}</em> ${esc(p.volume)}(${esc(p.issue)}), ${esc(p.pages || p.articleNumber)} (${p.date.slice(0,4)})` : `arXiv:${p.arxiv} (${p.date.slice(0,4)})`;
+  if (!p.journal) return `arXiv:${p.arxiv} (${p.date.slice(0,4)})`;
+  const issue = p.issue ? `(${esc(p.issue)})` : '';
+  return `<em>${esc(p.journal)}</em> ${esc(p.volume)}${issue}, ${esc(p.pages || p.articleNumber)} (${p.date.slice(0,4)})`;
 }
 function resources(p,detail=false) {
-  return `<div class="links">${detail ? '' : `<a href="/publications/${p.slug}/">Paper details</a>`}${p.journal ? `<a href="https://doi.org/${p.doi}">Journal article</a>` : ''}<a href="https://arxiv.org/abs/${p.arxiv}">${p.journal ? 'Preprint' : 'arXiv'}</a><a href="https://arxiv.org/pdf/${p.arxiv}">${p.journal ? 'Preprint PDF' : 'PDF'}</a>${p.code ? `<a href="${p.code}">Code</a>` : ''}${p.archive ? `<a href="${p.archive}">Archived code</a>` : ''}<a href="/publications/${p.slug}/citation.bib" download>BibTeX</a></div>`;
+  const journalPdf = p.journalPdf ? `<a href="${esc(p.journalPdf)}">Journal PDF</a>` : '';
+  return `<div class="links">${detail ? '' : `<a href="/publications/${p.slug}/">Paper details</a>`}${p.journal ? `<a href="https://doi.org/${p.doi}">Journal article</a>` : ''}${journalPdf}<a href="https://arxiv.org/abs/${p.arxiv}">${p.journal ? 'Preprint' : 'arXiv'}</a><a href="https://arxiv.org/pdf/${p.arxiv}">${p.journal ? 'Preprint PDF' : 'PDF'}</a>${p.code ? `<a href="${p.code}">Code</a>` : ''}${p.archive ? `<a href="${p.archive}">Archived code</a>` : ''}<a href="/publications/${p.slug}/citation.bib" download>BibTeX</a></div>`;
 }
 function paperList(entries=papers) {
   return entries.map(p=>`<article class="paper"><div class="paper-year">${p.date.slice(0,4)}</div><div><h3><a href="/publications/${p.slug}/">${esc(p.title)}</a></h3><p class="authors">${authors(p)}</p><span class="tag">${esc(paperStatus(p))}</span><p class="publication-venue">${publicationReference(p)}</p><p class="summary">${esc(p.summary)}</p>${resources(p)}</div></article>`).join('');
@@ -76,7 +79,8 @@ function heading(kicker,title,intro='') {
 }
 function bib(p) {
   const acceptanceNote = p.acceptedBy ? `  note = {Accepted for publication in ${p.acceptedBy}},\n` : '';
-  const journalFields = p.journal ? `  journal = {${p.journal.replaceAll('&','\\&')}},\n  volume = {${p.volume}},\n  number = {${p.issue}},\n  pages = {${(p.pages || p.articleNumber).replace('–','--')}},\n` : '';
+  const issueField = p.issue ? `  number = {${p.issue}},\n` : '';
+  const journalFields = p.journal ? `  journal = {${p.journal.replaceAll('&','\\&')}},\n  volume = {${p.volume}},\n${issueField}  pages = {${(p.pages || p.articleNumber).replace('–','--')}},\n` : '';
   return `@${p.journal ? 'article' : 'misc'}{wang${p.date.slice(0,4)}${p.slug.replaceAll('-','')},\n  title = {{${p.title}}},\n  author = {${p.authors.join(' and ')}},\n  year = {${p.date.slice(0,4)}},\n${journalFields}${acceptanceNote}  eprint = {${p.arxiv}},\n  archivePrefix = {arXiv},\n  primaryClass = {${p.primaryClass || 'quant-ph'}},\n  doi = {${p.doi}},\n  url = {https://doi.org/${p.doi}}\n}\n`;
 }
 
@@ -99,10 +103,19 @@ await page('/publications/','Publications & Manuscripts | Mingyuan Wang','Public
 
 for (const p of papers) {
   const route = `/publications/${p.slug}/`;
-  const journalMeta = p.journal ? `<meta name="citation_journal_title" content="${esc(p.journal)}"><meta name="citation_volume" content="${esc(p.volume)}"><meta name="citation_issue" content="${esc(p.issue)}"><meta name="citation_firstpage" content="${esc(p.pages ? p.pages.split('–')[0] : p.articleNumber)}">${p.pages ? `<meta name="citation_lastpage" content="${esc(p.pages.split('–')[1])}">` : ''}` : '';
+  const issueMeta = p.issue ? `<meta name="citation_issue" content="${esc(p.issue)}">` : '';
+  const pdfMeta = p.journalPdf ? `<meta name="citation_pdf_url" content="${esc(p.journalPdf)}">` : '';
+  const journalMeta = p.journal ? `<meta name="citation_journal_title" content="${esc(p.journal)}"><meta name="citation_volume" content="${esc(p.volume)}">${issueMeta}${pdfMeta}<meta name="citation_firstpage" content="${esc(p.pages ? p.pages.split('–')[0] : p.articleNumber)}">${p.pages ? `<meta name="citation_lastpage" content="${esc(p.pages.split('–')[1])}">` : ''}` : '';
   const meta = `<meta name="citation_title" content="${esc(p.title)}">${p.authors.map(a=>`<meta name="citation_author" content="${esc(a)}">`).join('')}<meta name="citation_publication_date" content="${p.date.replaceAll('-','/')}"><meta name="citation_doi" content="${p.doi}"><meta name="citation_arxiv_id" content="${p.arxiv}">${journalMeta}`;
   const abstract = p.abstract ? `<h2 id="abstract">Abstract</h2><p class="abstract">${esc(p.abstract)}</p>` : `<h2 id="summary">Research summary</h2><p>${esc(p.summary)}</p>`;
-  const publicationSchema = p.journal ? {isPartOf:{'@type':'PublicationIssue',issueNumber:p.issue,isPartOf:{'@type':'PublicationVolume',volumeNumber:p.volume,isPartOf:{'@type':'Periodical',name:p.journal}}},pagination:p.pages || p.articleNumber} : {isAccessibleForFree:true};
+  const publicationSchema = {};
+  if (p.journal) {
+    const volume = {'@type':'PublicationVolume',volumeNumber:p.volume,isPartOf:{'@type':'Periodical',name:p.journal}};
+    publicationSchema.isPartOf = p.issue ? {'@type':'PublicationIssue',issueNumber:p.issue,isPartOf:volume} : volume;
+    publicationSchema.pagination = p.pages || p.articleNumber;
+  } else {
+    publicationSchema.isAccessibleForFree = true;
+  }
   await page(route,`${p.title} | Mingyuan Wang`,p.summary,
     `<div class="page-top paper-head"><p class="breadcrumb"><a href="/publications/">Publications</a> / ${p.date.slice(0,4)}</p><p class="eyebrow">${p.tag}</p><h1>${esc(p.title)}</h1><p class="authors">${authors(p)}</p><p class="paper-meta">${esc(paperStatus(p))}<br>${p.journal ? 'Published' : 'Preprint submitted'} ${longDate(p.date)} · <a href="https://doi.org/${p.doi}">DOI</a></p><p class="publication-venue">${publicationReference(p)}</p></div><article class="prose">${abstract}${resources(p,true)}<h2 id="cite">Cite this work</h2><p>${esc(p.authors.join(', '))}. <em>${esc(p.title)}</em>. ${publicationReference(p)}. <a href="https://doi.org/${p.doi}">${p.doi}</a>.</p><details><summary>BibTeX citation</summary><pre><code>${esc(bib(p))}</code></pre></details><a href="${route}citation.bib" download>Download BibTeX</a><h2>Related research</h2><p><a href="${p.related || '/research/entanglement-distillation/'}">${esc(p.relatedLabel || 'Entanglement distillation: from GHZ states to graph states')}</a></p></article>`,meta,
     {'@type':'ScholarlyArticle','@id':absolute(route),url:absolute(route),headline:p.title,name:p.title,author:p.authors.map(a=>a===config.name ? person : {'@type':'Person',name:a}),datePublished:p.date,description:p.summary,...(p.abstract ? {abstract:p.abstract,...(p.abstractLicense ? {license:p.abstractLicense} : {})} : {}),creativeWorkStatus:p.status,identifier:[{'@type':'PropertyValue',propertyID:'DOI',value:p.doi},{'@type':'PropertyValue',propertyID:'arXiv',value:p.arxiv}],sameAs:p.journal ? `https://doi.org/${p.doi}` : `https://arxiv.org/abs/${p.arxiv}`,...publicationSchema});
