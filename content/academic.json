@@ -22,6 +22,15 @@
   },
   "projects": [
     {
+      "title": "Local-unitary equivalence and CSS representatives",
+      "status": "Preprint",
+      "url": "/publications/lu-to-css/",
+      "points": [
+        "Proved that all CSS codes in a given local-unitary orbit are local Clifford equivalent. Developed polynomial-time algorithms to test local-unitary equivalence of stabilizer codes and recover a CSS representative with explicit single-qubit gates whenever one exists.",
+        "Constructed distance-three examples in which a transversal T layer switches the code and implements a logical T†, preparing a magic state from an encoded |+⟩."
+      ]
+    },
+    {
       "title": "Local Clifford equivalence to CSS codes",
       "status": "Preprint",
       "url": "/publications/lc-to-css/",

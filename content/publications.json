@@ -1,5 +1,23 @@
 [
   {
+    "slug": "lu-to-css",
+    "title": "Local-unitary equivalence and CSS representatives of stabilizer codes",
+    "authors": [
+      "Mingyuan Wang"
+    ],
+    "date": "2026-12-07",
+    "status": "Preprint",
+    "arxiv": "2612.11944",
+    "primaryClass": "quant-ph",
+    "doi": "10.48550/arXiv.2612.11944",
+    "code": "https://github.com/Mingyuan1231/LUtoCSS",
+    "tag": "Quantum error correction",
+    "summary": "If single-qubit unitaries can transform a stabilizer code into CSS form, all CSS codes reachable this way belong to one local Clifford class. I prove this result and give polynomial-time algorithms that test local-unitary equivalence and find a CSS representative, constructing the gates whenever a conversion exists.",
+    "abstract": "Local unitaries can map a single stabilizer state to states in exponentially many distinct local Clifford classes. We prove that any two Calderbank–Shor–Steane (CSS) codes in the same local-unitary orbit are local Clifford equivalent. We give one algorithm that decides local-unitary equivalence between two stabilizer codes and another that finds a CSS representative in a given code’s local-unitary orbit or determines that none exists. Both use minimal stabilizer supports to reduce their graph-state searches to binary affine equations. For arbitrary [[n,k]] codes specified by independent generators, each algorithm uses Õ(n⁴) bit operations and constructs the local gates whenever a conversion exists. Moreover, we show how the phases of a transversal diagonal layer on a CSS code determine whether the output is a stabilizer code and, if so, which logical gate the layer implements. In our distance-three examples, a single transversal T layer maps the entire CSS code space onto a stabilizer code whose local Clifford class contains no CSS code. The switch itself implements a logical T†, taking an encoded |+⟩ directly to a magic state in the new encoding.",
+    "related": "/research/#lu-to-css",
+    "relatedLabel": "Finding CSS representatives with single-qubit unitaries"
+  },
+  {
     "slug": "lc-to-css",
     "title": "Local Clifford equivalence to CSS codes: Polynomial-time classification and conversion",
     "authors": [
