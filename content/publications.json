@@ -63,11 +63,12 @@
     "authors": [
       "Mingyuan Wang",
       "Guus Avis",
+      "Kenneth Goodenough",
       "Stefan Krastanov"
     ],
     "date": "2025-10-29",
-    "status": "Preprint",
-    "submittedTo": "Quantum",
+    "status": "Accepted",
+    "acceptedBy": "Quantum",
     "featured": true,
     "arxiv": "2510.25854",
     "doi": "10.48550/arXiv.2510.25854",

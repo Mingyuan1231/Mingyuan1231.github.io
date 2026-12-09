@@ -58,7 +58,10 @@ async function page(route,title,description,body,extra='',schema) {
   if (route !== '/404.html') routes.push(route);
 }
 function authors(p) { return p.authors.map(a=>a===config.name ? `<strong>${esc(a)}</strong>` : esc(a)).join(', '); }
-function paperStatus(p) { return p.submittedTo ? `${p.status} · submitted to ${p.submittedTo}` : p.status; }
+function paperStatus(p) {
+  if (p.acceptedBy) return `Accepted for publication in ${p.acceptedBy}`;
+  return p.submittedTo ? `${p.status} · submitted to ${p.submittedTo}` : p.status;
+}
 function publicationReference(p) {
   return p.journal ? `<em>${esc(p.journal)}</em> ${esc(p.volume)}(${esc(p.issue)}), ${esc(p.pages || p.articleNumber)} (${p.date.slice(0,4)})` : `arXiv:${p.arxiv} (${p.date.slice(0,4)})`;
 }
@@ -72,8 +75,9 @@ function heading(kicker,title,intro='') {
   return `<div class="page-top"><p class="eyebrow">${kicker}</p><h1>${title}</h1>${intro ? `<p class="lead">${intro}</p>` : ''}</div>`;
 }
 function bib(p) {
+  const acceptanceNote = p.acceptedBy ? `  note = {Accepted for publication in ${p.acceptedBy}},\n` : '';
   const journalFields = p.journal ? `  journal = {${p.journal.replaceAll('&','\\&')}},\n  volume = {${p.volume}},\n  number = {${p.issue}},\n  pages = {${(p.pages || p.articleNumber).replace('–','--')}},\n` : '';
-  return `@${p.journal ? 'article' : 'misc'}{wang${p.date.slice(0,4)}${p.slug.replaceAll('-','')},\n  title = {{${p.title}}},\n  author = {${p.authors.join(' and ')}},\n  year = {${p.date.slice(0,4)}},\n${journalFields}  eprint = {${p.arxiv}},\n  archivePrefix = {arXiv},\n  primaryClass = {${p.primaryClass || 'quant-ph'}},\n  doi = {${p.doi}},\n  url = {https://doi.org/${p.doi}}\n}\n`;
+  return `@${p.journal ? 'article' : 'misc'}{wang${p.date.slice(0,4)}${p.slug.replaceAll('-','')},\n  title = {{${p.title}}},\n  author = {${p.authors.join(' and ')}},\n  year = {${p.date.slice(0,4)}},\n${journalFields}${acceptanceNote}  eprint = {${p.arxiv}},\n  archivePrefix = {arXiv},\n  primaryClass = {${p.primaryClass || 'quant-ph'}},\n  doi = {${p.doi}},\n  url = {https://doi.org/${p.doi}}\n}\n`;
 }
 
 if (path.dirname(out) !== path.resolve(root) || path.basename(out) !== 'dist') throw new Error('Unsafe build directory.');
@@ -89,8 +93,8 @@ await page('/', 'Mingyuan Wang | Quantum Information · UMass Amherst',
 
 await page('/publications/','Publications & Manuscripts | Mingyuan Wang','Publications, preprints, and a manuscript in preparation by Mingyuan Wang in quantum information, semiconductor heterostructures, and astronomical instrumentation.',
   `${heading('Research output','Publications & manuscripts','Work in quantum information, with earlier publications in condensed-matter physics and astronomical instrumentation.')}
-  <section class="section"><div class="section-head"><h2>Preprints</h2></div>${paperList(papers.filter(p => !p.journal))}</section>
-  <section class="section"><div class="section-head"><h2>Journal articles</h2></div>${paperList(papers.filter(p => p.journal))}</section>
+  <section class="section"><div class="section-head"><h2>Preprints</h2></div>${paperList(papers.filter(p => p.status === 'Preprint'))}</section>
+  <section class="section"><div class="section-head"><h2>Journal articles</h2></div>${paperList(papers.filter(p => p.journal || p.acceptedBy))}</section>
   <section class="section"><div class="section-head"><h2>Manuscript in preparation</h2></div>${academic.manuscripts.map(p => `<article class="manuscript-entry"><h3><a href="${p.url}">${esc(p.title)}</a></h3><p class="authors">${authors(p)}</p><span class="tag">${esc(p.status)}</span><p>I turn purification order into a practical control for suppressing correlated errors. PairMoment approximates correlated error dynamics with O(n²) moments, enabling efficient search that finds near-optimal candidate orders in exact-reference benchmarks.</p><a href="${p.url}">Research overview →</a></article>`).join('')}</section>`);
 
 for (const p of papers) {

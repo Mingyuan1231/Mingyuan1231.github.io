@@ -35,8 +35,8 @@ export function renderCv(academic, papers, { esc, authors, paperStatus, publicat
       <section id="publications"><h2>Publications & manuscripts</h2>
         <h3>Manuscript in preparation</h3>
         <ol class="cv-publications">${academic.manuscripts.map(p => `<li><a href="${p.url}">${esc(p.title)}</a><p class="authors">${authors(p)}</p><p class="cv-publication-meta">${esc(p.status)}</p></li>`).join('')}</ol>
-        <h3>Preprints</h3><ol class="cv-publications">${publicationEntries(papers.filter(p => !p.journal))}</ol>
-        <h3>Journal articles</h3><ol class="cv-publications">${publicationEntries(papers.filter(p => p.journal))}</ol>
+        <h3>Preprints</h3><ol class="cv-publications">${publicationEntries(papers.filter(p => p.status === 'Preprint'))}</ol>
+        <h3>Journal articles</h3><ol class="cv-publications">${publicationEntries(papers.filter(p => p.journal || p.acceptedBy))}</ol>
       </section>
       <section id="talks"><h2>Selected talks</h2>
         ${academic.talks.map(talk => `<div class="cv-row"><div class="date">${esc(talk.date)}</div><div><h3>${esc(talk.title)}</h3><p>${talk.url ? `<a href="${talk.url}">${esc(talk.event)}</a>` : esc(talk.event)}<br>${esc(talk.location)}</p></div></div>`).join('')}
