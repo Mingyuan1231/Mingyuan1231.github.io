@@ -32,9 +32,7 @@ export function renderCv(academic, papers, { esc, authors, paperStatus, publicat
           <ul>${project.points.map(point => `<li>${esc(point)}</li>`).join('')}</ul>
         </article>`).join('')}
       </section>
-      <section id="publications"><h2>Publications & manuscripts</h2>
-        <h3>Manuscript in preparation</h3>
-        <ol class="cv-publications">${academic.manuscripts.map(p => `<li><a href="${p.url}">${esc(p.title)}</a><p class="authors">${authors(p)}</p><p class="cv-publication-meta">${esc(p.status)}</p></li>`).join('')}</ol>
+      <section id="publications"><h2>Publications</h2>
         <h3>Preprints</h3><ol class="cv-publications">${publicationEntries(papers.filter(p => p.status === 'Preprint'))}</ol>
         <h3>Journal articles</h3><ol class="cv-publications">${publicationEntries(papers.filter(p => p.journal || p.acceptedBy))}</ol>
       </section>

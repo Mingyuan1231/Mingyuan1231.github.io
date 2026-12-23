@@ -1,21 +1,18 @@
 <article class="prose">
-  <p class="project-status">Manuscript in preparation · Mingyuan Wang and Stefan Krastanov</p>
-  <h2 id="abstract">Abstract</h2>
-  <p class="abstract">{{SEQUENCE_ABSTRACT}}</p>
+  <p id="abstract">Mingyuan Wang. <a href="/publications/sequence-dependence/">Sequence Dependence in the Partial Distillation of Graph States</a>. <a href="https://arxiv.org/abs/2612.35645">arXiv:2612.35645</a> (2026).</p>
 
-  <h2>Why does the order of purification steps matter?</h2>
-  <p>A purification step changes errors in its target region, but it also changes correlations elsewhere in the state. These correlations influence the effectiveness of later operations. The cost of a step therefore depends on the history of the sequence, and choosing a good next operation requires information about more than its isolated effect.</p>
+  <h2>Why does order matter if the stabilizers commute?</h2>
+  <p>In partial distillation, a small auxiliary state shared by a vertex and its neighbors lets us check one stabilizer of a large graph state. Even with perfect gates, an error in the auxiliary state can propagate to the target. A later check may detect that error. If the relevant check has already taken place, the error can survive the entire pass.</p>
 
-  <h2>How can the sequence search be organized?</h2>
-  <p>I formulated sequence selection as a combinatorial optimization problem. The framework identifies structural equivalences among purification sequences and organizes their history-dependent costs through predecessor sets. It also captures higher-order ordering effects that cannot be described by simple pairwise preferences between operations.</p>
+  <h2>Why can a greedy choice fail?</h2>
+  <p>Two states with the same fidelity can have different errors. The remaining checks may catch most of the errors in one state and very few in the other. Choosing the check that gives the highest immediate fidelity can rule out every sequence that would improve the target by the end of the pass.</p>
 
   <h2>What does PairMoment track?</h2>
-  <p>PairMoment is a reduced dynamical model that tracks single-vertex error probabilities and pair correlations. It approximates the full graph-basis probability distribution with an O(n²) state representation, where n is the number of vertices. The objective is to retain correlations relevant to sequence-dependent performance while making repeated evaluation practical for optimization.</p>
+  <p>PairMoment tracks the probability of a stabilizer sign error at each vertex and the probability of simultaneous errors at each pair of vertices. These correlations let me estimate how passing a check at one vertex changes the error probabilities elsewhere. The search stores O(n²) moments per candidate state for a graph with n vertices.</p>
 
-  <h2>How does this connect to my earlier work?</h2>
-  <p>The <a href="/research/entanglement-distillation/">GHZ and graph-preserving frameworks</a> exploit symmetry and topology known before a circuit is applied. Sequence control adds a changing structure: the correlations relevant to a later step evolve during purification. The same modeling principle applies, but the reduced representation must track the information produced by earlier operations.</p>
+  <h2>What changes for a quantum network?</h2>
+  <p>When a check fails, the parties can stop before preparing the auxiliary states for later checks. In my resource comparison, the sequences selected with PairMoment improved mean output fidelity and consumed fewer auxiliary qubits per accepted output on average than random sequences.</p>
 
-  <h2>Manuscript</h2>
-  <p>Mingyuan Wang and Stefan Krastanov. <em>Sequence Control for Scalable Partial Graph-State Distillation.</em> Manuscript in preparation.</p>
-  <p>For related papers and implementations, see <a href="/publications/">publications</a> and <a href="/research/#methods">research software</a>.</p>
+  <h2>Code and data</h2>
+  <p>The <a href="https://github.com/Mingyuan1231/GraphStatePartialDistillation">public repository</a> contains the search algorithm, the selected sequences, and scripts to reproduce the figures and tables. My earlier work on <a href="/research/entanglement-distillation/">GHZ and graph-state distillation</a> explores how to choose the gates in a purification circuit.</p>
 </article>

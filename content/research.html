@@ -25,11 +25,11 @@
       <a href="/research/entanglement-distillation/">GHZ and graph-state distillation →</a>
     </article>
     <article id="sequence-control">
-      <p class="project-status">Manuscript in preparation</p>
-      <h2><a href="/research/sequence-control/">Sequence control under correlated noise</a></h2>
-      <p>A local purification step changes both the errors near its target and the correlations that influence later steps. I study how to choose the order of partial-distillation operations by identifying equivalent sequences and organizing their history-dependent costs.</p>
-      <p>To evaluate candidate sequences efficiently, I developed PairMoment. Its O(n²) state representation tracks single-vertex error probabilities and pair correlations, rather than the full graph-basis probability distribution.</p>
-      <a href="/research/sequence-control/">Partial distillation and PairMoment →</a>
+      <p class="project-status">Preprint · entanglement distillation</p>
+      <h2><a href="/research/sequence-control/">Check order in partial graph-state distillation</a></h2>
+      <p>When a second copy of a large graph state is hard to prepare, small auxiliary states let us check one stabilizer at a time. I showed that even though the stabilizers commute, the order of the checks can determine whether the target gains or loses fidelity.</p>
+      <p>I developed PairMoment to track how passing one check changes the error probabilities at other vertices. The resulting sequences achieved near-optimal fidelity in exhaustive comparisons.</p>
+      <a href="/publications/sequence-dependence/">Paper and code →</a>
     </article>
     <article id="synthesis">
       <p class="project-status">Ongoing research</p>
@@ -57,6 +57,7 @@
     <h2>Methods & software</h2>
     <p>My tools include stabilizer and Clifford methods, graph algorithms, Monte Carlo simulation, and combinatorial and numerical optimization. I develop scientific software in Julia and also work with Python, MATLAB, and Linux/HPC environments using Slurm.</p>
     <ul>
+      <li><a href="https://github.com/Mingyuan1231/GraphStatePartialDistillation">GraphStatePartialDistillation</a> includes the Julia implementation of PairMoment, benchmark data, and Python scripts to reproduce the figures and tables.</li>
       <li><a href="https://github.com/Mingyuan1231/LUtoCSS">LUtoCSS</a> tests local-unitary equivalence of stabilizer codes and finds CSS representatives. The Python package returns explicit single-qubit gates when a conversion exists.</li>
       <li><a href="https://github.com/Mingyuan1231/LCtoCSS.jl">LCToCSS.jl</a>: local Clifford conversion of stabilizer codes to CSS form, with a QuantumClifford.jl interface. The <a href="https://github.com/Mingyuan1231/LCtoCSS">companion Python repository</a> provides the paper's implementation and reproducibility materials.</li>
       <li><a href="https://github.com/Mingyuan1231/GHZ_Preserving">GHZPreserving.jl</a>: GHZ-preserving circuit simulation and optimization, with an <a href="https://doi.org/10.5281/zenodo.17470505">archived release on Zenodo</a>.</li>

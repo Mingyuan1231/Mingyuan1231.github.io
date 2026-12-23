@@ -22,6 +22,15 @@
   },
   "projects": [
     {
+      "title": "Sequence dependence in the partial distillation of graph states",
+      "status": "Preprint",
+      "url": "/publications/sequence-dependence/",
+      "points": [
+        "Showed that changing the order in which commuting stabilizer generators are checked can turn a fidelity loss into a gain with the same circuits and auxiliary states.",
+        "Developed PairMoment to guide sequence selection using O(n²) moments per candidate state. On every 36-qubit graph tested, the selected sequence improved fidelity while all 128 randomly sampled sequences reduced it."
+      ]
+    },
+    {
       "title": "Local-unitary equivalence and CSS representatives",
       "status": "Preprint",
       "url": "/publications/lu-to-css/",
@@ -49,15 +58,6 @@
       ]
     },
     {
-      "title": "Sequence control for partial distillation of graph states",
-      "status": "Manuscript in preparation",
-      "url": "/research/sequence-control/",
-      "points": [
-        "Formulated partial-distillation sequence selection as a combinatorial optimization problem governed by correlated noise propagation, structural equivalences, and predecessor-set costs with higher-order ordering effects.",
-        "Developed PairMoment, a reduced model with an O(n²) state representation that tracks single-vertex error probabilities and pair correlations for sequence optimization."
-      ]
-    },
-    {
       "title": "Graph-state purification across local Clifford orbits",
       "status": "Preprint · submitted to npj Quantum Information",
       "url": "/publications/graph-state-purification/",
@@ -82,18 +82,6 @@
       "points": [
         "Implemented a Julia API for Gaussian quantum-optics simulation, including beam splitters, squeezing, loss channels, and covariance-matrix transformations."
       ]
-    }
-  ],
-  "manuscripts": [
-    {
-      "title": "Sequence Control for Scalable Partial Graph-State Distillation",
-      "authors": [
-        "Mingyuan Wang",
-        "Stefan Krastanov"
-      ],
-      "status": "Manuscript in preparation",
-      "url": "/research/sequence-control/",
-      "abstract": "The order of noisy checks in partial graph-state distillation determines how effectively they suppress errors, even when the target, auxiliaries and hardware are fixed. Exploiting this control freedom is computationally difficult: explicit state propagation is exponential, and the space of complete check orders is factorial. We make sequence selection tractable as an approximate optimization problem by combining an exact characterization of ordering structure with a reduced model of conditional dynamics. The structural analysis identifies equivalent orders and explains how local faults couple several precedence relations. The reduced model, PairMoment, replaces the exponentially large target distribution with a quadratic number of single-label and pair moments. Coupling this compact conditional evolution to bounded search avoids exhaustive enumeration while preserving information needed to compare noisy sequences. Exact-reference benchmarks show shortlists containing near-optimal orders on the tested systems, and information-order comparisons show that better state prediction need not give better selection. The resulting approach makes sequence control computationally accessible within partial graph-state distillation."
     }
   ],
   "earlierRoles": [

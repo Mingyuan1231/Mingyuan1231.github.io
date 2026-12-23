@@ -20,9 +20,6 @@
 }
 .current-projects { padding-top: 28px; }
 .current-projects h3 { line-height: 1.45; }
-.manuscript-entry { padding: 28px 0; max-width: 820px; }
-.manuscript-entry h3 { font-family: var(--serif); font-size: 1.45rem; line-height: 1.4; }
-.manuscript-entry .tag { margin-bottom: 15px; }
 .cv-layout {
   display: grid;
   grid-template-columns: 170px minmax(0, 1fr);
