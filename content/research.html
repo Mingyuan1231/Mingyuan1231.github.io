@@ -1,26 +1,25 @@
 <div class="prose research-prose">
-  <p>I study how algebraic and graph-theoretic structure can make quantum information processing in noisy multipartite and distributed systems scalable and resource efficient. My work uses stabilizer and graph states, Clifford symmetries, and compact noise models to reduce the cost of simulating and optimizing quantum protocols.</p>
-  <p>My goal is to turn these descriptions into practical tools for state preparation, entanglement processing, quantum error correction, and fault-tolerant circuit design.</p>
+  <p>I study how the structure of stabilizer codes and graph states determines which quantum operations are possible. In quantum error correction, I look for single-qubit gates that expose a code’s structure and can change its logical encoding. In quantum networks, I design circuits that distill multipartite entanglement when gates, measurements, and auxiliary states are noisy.</p>
 
   <div class="topic-list">
     <article id="lu-to-css">
-      <p class="project-status">Preprint · quantum error correction</p>
+      <p class="project-status">Preprint · <a href="https://arxiv.org/abs/2612.11944">LU to CSS (arXiv:2612.11944)</a></p>
       <h2><a href="/publications/lu-to-css/">Local-unitary equivalence and CSS representatives of stabilizer codes</a></h2>
-      <p>A single local-unitary orbit can contain stabilizer states from exponentially many local Clifford classes. I proved that once we find a CSS code in any local-unitary orbit, local Clifford gates suffice to reach every other CSS code in that orbit.</p>
-      <p>Using minimal stabilizer supports, I developed two deterministic polynomial-time algorithms for codes with any number of logical qubits. One finds a CSS representative and constructs its signed checks and the conversion gates, or determines that no representative exists. The other decides local-unitary equivalence between two stabilizer codes and constructs the exact single-qubit gates for equivalent pairs.</p>
+      <p>A local-unitary (LU) orbit can contain stabilizer states from exponentially many local Clifford (LC) classes. I proved that all Calderbank–Shor–Steane (CSS) codes in the same LU orbit on fixed, labeled qubits belong to a single LC class.</p>
+      <p>Can we find that class starting from an arbitrary stabilizer code? My LU-to-CSS algorithm finds a CSS representative, its signed checks, and the single-qubit gates that reach it, or determines that none exists. A second algorithm decides LU equivalence between any two given stabilizer codes and constructs the exact gates for equivalent pairs. Both use minimal stabilizer supports and run in deterministic polynomial time for any number of logical qubits.</p>
       <p>The input and output codes alone do not determine the logical operation. I showed how the phases of a transversal diagonal layer on a CSS code determine whether the output is a stabilizer code and, if so, which logical gate the layer implements. In my distance-three examples, a single transversal T layer maps a CSS code outside its local Clifford class. The switch implements a logical T† and turns an encoded |+⟩ into a magic state.</p>
     </article>
     <article id="lc-to-css">
-      <p class="project-status">Preprint · quantum error correction</p>
+      <p class="project-status">Preprint · <a href="https://arxiv.org/abs/2610.28737">LC to CSS (arXiv:2610.28737)</a></p>
       <h2><a href="/publications/lc-to-css/">Local Clifford equivalence to CSS codes</a></h2>
-      <h3>What if the target CSS code is unknown?</h3>
-      <p>With Stefan Krastanov, I developed a deterministic polynomial-time algorithm that decides whether a stabilizer code is locally Clifford equivalent to a CSS code. It constructs the single-qubit gates and CSS checks whenever a conversion exists, preserving code parameters and qLDPC sparsity. We used it to resolve open classification questions for published codes and to reuse CSS decoders.</p>
+      <h3>Can single-qubit Clifford gates reveal hidden CSS structure?</h3>
+      <p>In the LC-to-CSS problem, we are given a stabilizer code and must find a basis in which its checks separate into pure X and pure Z checks. Stefan Krastanov and I developed a deterministic polynomial-time algorithm that decides whether such a local Clifford basis exists and constructs the gates and checks when it does. The conversion preserves the code parameters and the sparsity of quantum low-density parity-check (qLDPC) codes.</p>
       <p>The input is a set of stabilizer generators, which may be redundant. A single choice of Pauli axes on each qubit must work across all checks. We reduced this search to affine equations over the binary field. For graph states, the same method finds a bipartite graph in the local-complementation orbit whenever one exists.</p>
     </article>
     <article id="representations">
       <p class="project-status">Entanglement distillation</p>
       <h2><a href="/research/entanglement-distillation/">Compact representations for multipartite entanglement</a></h2>
-      <p>For GHZ states, I characterized local Clifford operations that preserve the GHZ basis and represented their action using affine transformations of compact binary labels. This supports efficient gate updates and the optimization of noisy distillation circuits.</p>
+      <p>For Greenberger–Horne–Zeilinger (GHZ) states, I characterized local Clifford operations that preserve the GHZ basis. Representing their action as affine transformations of binary labels lets us simulate each gate in constant time and search for distillation circuits tailored to gate and measurement noise.</p>
       <p>I then extended this approach to graph states. Bipartiteness and leaf structure constrain factorized graph-preserving operations. Organizing these operations across local-complementation orbits connects purification circuits for locally Clifford-equivalent states.</p>
     </article>
     <article id="sequence-control">
@@ -28,7 +27,7 @@
       <h2><a href="/research/sequence-control/">Check order in partial graph-state distillation</a></h2>
       <p>When a second copy of a large graph state is hard to prepare, small auxiliary states let us check one stabilizer at a time. I showed that even though the stabilizers commute, the order of the checks can determine whether the target gains or loses fidelity.</p>
       <p>I developed PairMoment to track how passing one check changes the error probabilities at other vertices. The resulting sequences achieved near-optimal fidelity in exhaustive comparisons.</p>
-      <a href="/publications/sequence-dependence/">Paper and code →</a>
+      <a href="/publications/sequence-dependence/">Partial distillation paper and PairMoment code →</a>
     </article>
     <article id="synthesis">
       <p class="project-status">Ongoing research</p>
@@ -51,10 +50,10 @@
     <h2>Methods & software</h2>
     <ul>
       <li><a href="https://github.com/Mingyuan1231/GraphStatePartialDistillation">GraphStatePartialDistillation</a> includes the Julia implementation of PairMoment, benchmark data, and Python scripts to reproduce the figures and tables.</li>
-      <li><a href="https://github.com/Mingyuan1231/LUtoCSS">LUtoCSS</a> tests local-unitary equivalence of stabilizer codes and finds CSS representatives. The Python package returns explicit single-qubit gates when a conversion exists.</li>
-      <li><a href="https://github.com/Mingyuan1231/LCtoCSS.jl">LCToCSS.jl</a> converts stabilizer codes to CSS form using local Clifford gates and includes a QuantumClifford.jl interface. The <a href="https://github.com/Mingyuan1231/LCtoCSS">Python repository</a> contains the paper's implementation and reproducibility materials.</li>
+      <li><a href="https://github.com/Mingyuan1231/LUtoCSS">LUtoCSS</a> is my Python implementation of both algorithms. Use <code>to_css</code> to find a CSS representative and <code>lu_equivalence</code> to compare two stabilizer codes. Both return exact single-qubit gates when a conversion exists.</li>
+      <li><a href="https://github.com/Mingyuan1231/LCtoCSS.jl">LCToCSS.jl</a> is my Julia package for LC-to-CSS conversion. Its <code>lc_to_css</code> function accepts QuantumClifford.jl stabilizers. The <a href="https://github.com/Mingyuan1231/LCtoCSS">LCtoCSS Python repository</a> includes the classification certificates and scripts used in the paper.</li>
       <li><a href="https://github.com/Mingyuan1231/GHZ_Preserving">GHZPreserving.jl</a> simulates and optimizes GHZ-preserving circuits.</li>
-      <li><a href="https://github.com/Mingyuan1231/GraphPreserving">GraphPreserving</a> represents and simulates graph-preserving operations.</li>
+      <li><a href="https://github.com/Mingyuan1231/GraphPreserving">GraphPreserving</a> is a Julia package for representing and simulating graph-preserving Clifford operations.</li>
       <li><a href="https://github.com/qojulia/QuantumOptics.jl">QuantumOptics.jl</a> includes Gaussian quantum-optics tools for beam splitters, squeezing, loss channels, and covariance-matrix transformations.</li>
     </ul>
   </section>

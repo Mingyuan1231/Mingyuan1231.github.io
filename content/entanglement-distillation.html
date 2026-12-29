@@ -1,8 +1,8 @@
 <article class="prose">
-  <p>My work on multipartite entanglement distillation asks which parts of a quantum-state description are needed to simulate and optimize a purification protocol. Restricting attention to preserving operations can make the relevant dynamics much simpler to represent.</p>
+  <p>Entanglement distillation uses noisy copies of a shared quantum state to produce a smaller number of higher-fidelity copies. For Greenberger–Horne–Zeilinger (GHZ) states and more general graph states, we can search for distillation circuits by tracking how gates permute binary error labels.</p>
 
   <h2 id="ghz-distillation">GHZ distillation under gate and measurement noise</h2>
-  <p>In <a href="/publications/ghz-preserving-gates/">GHZ-Preserving Gates and Optimized Distillation Circuits</a>, we represent local Clifford operations that preserve the GHZ basis as affine transformations of binary labels. Each gate updates a label in O(1) time. This makes it practical to search for distillation circuits tailored to a given noise model.</p>
+  <p>In <a href="/publications/ghz-preserving-gates/">GHZ-Preserving Gates and Optimized Distillation Circuits</a> (<em>Quantum</em> 10, 2295, 2026), we represent local Clifford operations that preserve the GHZ basis as affine transformations of binary labels. Each gate updates a label in O(1) time. This makes it practical to search for distillation circuits tailored to a given noise model.</p>
 
   <h3>How do GHZ distillation circuits trade fidelity for success probability?</h3>
   <p>A protocol can raise output fidelity by discarding more runs. To compare circuits, we fixed the number of input GHZ states and required each candidate to match or exceed the success probability of recurrent pumping. In our simulations, optimized circuits achieved higher output fidelity. Some used more memory per node than pumping.</p>
@@ -13,10 +13,10 @@
   <h3>How can purification continue after the last gate on the target?</h3>
   <p>In one circuit for a five-qubit T graph, an early gate correlates the error labels of the target and the other copies. Later gates act on the other copies. Their measurement outcomes reveal errors on the target, so postselection can raise its fidelity without exposing it to another noisy gate.</p>
 
-  <h2>Where can I find the implementations?</h2>
+  <h2>Julia packages for entanglement distillation</h2>
   <ul>
-    <li><a href="https://github.com/Mingyuan1231/GHZ_Preserving">GHZPreserving.jl</a>: GHZ-preserving simulation and circuit optimization.</li>
-    <li><a href="https://github.com/Mingyuan1231/GraphPreserving">GraphPreserving</a>: representations and simulation of graph-preserving operations.</li>
+    <li><a href="https://github.com/Mingyuan1231/GHZ_Preserving">GHZPreserving.jl</a> simulates GHZ-preserving gates and optimizes distillation circuits.</li>
+    <li><a href="https://github.com/Mingyuan1231/GraphPreserving">GraphPreserving</a> represents and simulates graph-preserving operations.</li>
   </ul>
 
   <h2>Next questions</h2>

@@ -1,5 +1,5 @@
 {
-  "profile": "I am a Physics PhD candidate in the Department of Physics at the University of Massachusetts Amherst, working with Stefan Krastanov in the Center for Quantum Networks (NSF ERC). My research combines stabilizer and Clifford methods, graph theory, simulation, and combinatorial optimization to design quantum-state preparation and entanglement distillation protocols under noise and finite-resource constraints. My broader goal is to connect these methods to quantum error correction and resource-efficient distributed fault-tolerant architectures.",
+  "profile": "I am a Physics PhD candidate at the University of Massachusetts Amherst, working with Stefan Krastanov in the Center for Quantum Networks (NSF ERC). I study local equivalence of stabilizer codes and multipartite entanglement distillation. I use the stabilizer formalism, graph theory, and combinatorial optimization to design quantum error correction and state preparation protocols under noise and resource constraints.",
   "education": [
     {
       "period": "2021–present",
@@ -35,7 +35,7 @@
       "status": "Preprint",
       "url": "/publications/lu-to-css/",
       "points": [
-        "Proved that all CSS codes in a given local-unitary orbit are local Clifford equivalent. Developed polynomial-time algorithms to test local-unitary equivalence of stabilizer codes and recover a CSS representative with explicit single-qubit gates whenever one exists.",
+        "Proved that all Calderbank–Shor–Steane (CSS) codes in a given local-unitary (LU) orbit are local Clifford (LC) equivalent. Developed and implemented polynomial-time algorithms for LU equivalence of stabilizer codes and LU-to-CSS conversion in the LUtoCSS Python package.",
         "Constructed distance-three examples in which a transversal T layer switches the code and implements a logical T†, preparing a magic state from an encoded |+⟩."
       ]
     },
@@ -44,8 +44,8 @@
       "status": "Preprint",
       "url": "/publications/lc-to-css/",
       "points": [
-        "Developed a deterministic polynomial-time algorithm to decide whether a stabilizer code is locally Clifford-equivalent to a CSS code and construct the local transformation and CSS checks, preserving code parameters and qLDPC sparsity.",
-        "Applied the method to open classification questions for published quantum codes and derived a necessary-and-sufficient graph-state criterion that constructs a bipartite representative whenever one exists."
+        "Developed a deterministic polynomial-time algorithm for LC-to-CSS conversion that preserves code parameters and check sparsity. Implemented the algorithm in Python and in the Julia package LCToCSS.jl.",
+        "Resolved open classification questions for published quantum codes. Derived a criterion for the existence of a bipartite graph in a local-complementation orbit and an algorithm to construct one whenever it exists."
       ]
     },
     {

@@ -67,26 +67,34 @@ function publicationVenue(p) {
   const issue = p.issue ? `(${esc(p.issue)})` : '';
   return `<em>${esc(p.journal)}</em> ${esc(p.volume)}${issue}, ${esc(p.pages || p.articleNumber)}`;
 }
-function publicationReference(p) {
-  return `${publicationVenue(p)} (${p.date.slice(0,4)})`;
+function arxivUrl(p) {
+  return `https://arxiv.org/abs/${p.arxiv}`;
+}
+function arxivLink(p) {
+  return `<a href="${arxivUrl(p)}">arXiv:${esc(p.arxiv)}</a>`;
+}
+function publicationReference(p, { linkPreprint = false } = {}) {
+  const venue = linkPreprint && !p.journal ? arxivLink(p) : publicationVenue(p);
+  return `${venue} (${p.date.slice(0,4)})`;
 }
 function resources(p, { onDetailPage = false } = {}) {
   const links = [];
   if (!onDetailPage) links.push(`<a href="/publications/${p.slug}/">Details</a>`);
   if (p.journal) links.push(`<a href="https://doi.org/${p.doi}">Journal</a>`);
-  links.push(`<a href="https://arxiv.org/abs/${p.arxiv}">arXiv</a>`);
+  links.push(p.journal ? `<a href="${arxivUrl(p)}">arXiv</a>` : arxivLink(p));
   if (p.code) links.push(`<a href="${esc(p.code)}">Code</a>`);
   return `<div class="links">${links.join('')}</div>`;
 }
 function paperList(entries = papers) {
   return entries.map(p => {
     const note = p.acceptedBy ? paperStatus(p) : p.submittedTo ? `Submitted to ${p.submittedTo}` : '';
+    const venue = p.journal ? publicationVenue(p) : esc(note);
     return `<article class="paper">
       <div class="paper-year">${p.date.slice(0,4)}</div>
       <div>
         <h3><a href="/publications/${p.slug}/">${esc(p.title)}</a></h3>
         <p class="authors">${authors(p)}</p>
-        <p class="publication-venue">${publicationVenue(p)}${note ? ` · ${esc(note)}` : ''}</p>
+        ${venue ? `<p class="publication-venue">${venue}</p>` : ''}
         <p class="summary">${esc(p.summary)}</p>
         ${resources(p)}
       </div>
@@ -97,7 +105,7 @@ function heading(kicker,title,intro='') {
   return `<div class="page-top"><p class="eyebrow">${kicker}</p><h1>${title}</h1>${intro ? `<p class="lead">${intro}</p>` : ''}</div>`;
 }
 function paperUrl(p) {
-  return p.useArxivLink ? `https://arxiv.org/abs/${p.arxiv}` : `https://doi.org/${p.doi}`;
+  return p.useArxivLink ? arxivUrl(p) : `https://doi.org/${p.doi}`;
 }
 function bib(p) {
   const acceptanceNote = p.acceptedBy ? `  note = {Accepted for publication in ${p.acceptedBy}},\n` : '';
@@ -113,11 +121,11 @@ await cp(path.join(root,'public'),out,{recursive:true});
 await cp(path.join(root,'public/assets/style.css'),path.join(out,stylesheet.slice(1)));
 
 await page('/', 'Mingyuan Wang | Quantum Information · UMass Amherst',
-  'Mingyuan Wang, Physics PhD candidate at UMass Amherst, studies multipartite entanglement and quantum error correction for distributed quantum systems.',
-  `<section class="hero"><div class="hero-heading"><p class="eyebrow">Quantum information</p><h1>Mingyuan Wang <span class="chinese" lang="zh">王明元</span></h1><p class="position">Physics PhD candidate · UMass Amherst</p></div><aside class="portrait-panel"><img class="portrait" src="/assets/mingyuan-wang-portrait.png" alt="Mingyuan Wang" width="248" height="302"></aside><div class="hero-body"><div class="about-introduction"><p class="intro">I am a Physics PhD candidate in the <a href="${config.umassProfile}">Department of Physics</a> at the <strong>University of Massachusetts Amherst</strong>, working with <a href="https://lab.krastanov.org/">Stefan Krastanov</a> in the <a href="${config.cqn}">Center for Quantum Networks</a> (NSF ERC). My research focuses on <strong>multipartite entanglement and quantum error correction</strong>, with the goal of developing resource-efficient protocols for distributed quantum systems and fault-tolerant architectures.</p><p>I study how to prepare and purify entangled quantum states when operations are noisy and resources are limited. I combine stabilizer and Clifford methods, graph theory, and optimization to find compact descriptions of quantum states and design efficient distillation circuits.</p><p>With collaborators, I developed methods for <a href="/publications/ghz-preserving-gates/">GHZ-preserving gates and optimized distillation</a>, and extended this approach to <a href="/publications/graph-state-purification/">graph-state purification across local Clifford orbits</a>. With Stefan Krastanov, I developed the <a href="/publications/lc-to-css/">first polynomial-time algorithm for local Clifford equivalence to CSS codes</a>. In <a href="/publications/lu-to-css/">my work on local-unitary equivalence</a>, I show that all CSS codes reachable from a stabilizer code by single-qubit unitaries belong to one local Clifford class, and give an algorithm to find a CSS representative whenever one exists. I also develop Julia software to simulate these protocols and explore circuit designs.</p><p>In <a href="/publications/sequence-dependence/">partial graph-state distillation</a>, I showed that changing the order of the same stabilizer checks can turn a loss of fidelity into a gain. I also study how graph-state construction shapes errors for downstream protocols. These questions motivate my longer-term interest in co-designing quantum resources, syndrome-extraction circuits, and hardware for distributed fault-tolerant systems.</p><p>I also serve as <a href="${config.cqnProfile}">Engineering Workforce Development Liaison</a> on the CQN <a href="https://cqn-erc.arizona.edu/community/students">Student and Postdoc Leadership Council</a>.</p></div></div></section>`,
+  'Mingyuan Wang (王明元), Physics PhD candidate at UMass Amherst, studies stabilizer codes, quantum error correction, and entanglement distillation in quantum networks.',
+  `<section class="hero"><div class="hero-heading"><p class="eyebrow">Quantum information</p><h1>Mingyuan Wang <span class="chinese" lang="zh">王明元</span></h1><p class="position">Physics PhD candidate · UMass Amherst</p></div><aside class="portrait-panel"><img class="portrait" src="/assets/mingyuan-wang-portrait.png" alt="Mingyuan Wang" width="248" height="302"></aside><div class="hero-body"><div class="about-introduction"><p class="intro">I am a Physics PhD candidate in the <a href="${config.umassProfile}">Department of Physics</a> at the <strong>University of Massachusetts Amherst</strong>, working with <a href="https://lab.krastanov.org/">Stefan Krastanov</a> in the <a href="${config.cqn}">Center for Quantum Networks</a> (NSF ERC). My research focuses on <strong>multipartite entanglement and quantum error correction</strong>, with the goal of developing resource-efficient protocols for distributed quantum systems and fault-tolerant architectures.</p><p>I use the stabilizer formalism, graph theory, and optimization to study how to prepare and purify entangled states with noisy gates and limited resources.</p><p>With Stefan Krastanov, I developed the first polynomial-time algorithm for deciding whether <a href="/publications/lc-to-css/">local Clifford (LC) gates</a> can convert a stabilizer code to Calderbank–Shor–Steane (CSS) form. Allowing arbitrary single-qubit gates makes more conversions possible. In my work on <a href="/publications/lu-to-css/">local-unitary (LU) equivalence</a>, I proved that all CSS codes reachable from a given stabilizer code still belong to one LC class. I also showed how switching between codes can implement a logical gate.</p><p>With collaborators, I developed a constant-time update rule for <a href="/publications/ghz-preserving-gates/">GHZ-preserving gates</a> and used it to optimize entanglement distillation circuits. We extended this approach to <a href="/publications/graph-state-purification/">graph-state purification across local Clifford orbits</a>. I develop Julia software to simulate these protocols and explore circuit designs.</p><p>In <a href="/publications/sequence-dependence/">partial graph-state distillation</a>, I showed that changing the order of the same stabilizer checks can turn a loss of fidelity into a gain. I also study how graph-state construction shapes errors for downstream protocols. These questions motivate my longer-term interest in co-designing quantum resources, syndrome-extraction circuits, and hardware for distributed fault-tolerant systems.</p><p>I also serve as <a href="${config.cqnProfile}">Engineering Workforce Development Liaison</a> on the CQN <a href="https://cqn-erc.arizona.edu/community/students">Student and Postdoc Leadership Council</a>.</p></div></div></section>`,
   '',{'@type':'ProfilePage',name:'Mingyuan Wang — academic profile',url:absolute('/'),mainEntity:person});
 
-await page('/publications/','Publications | Mingyuan Wang','Journal articles and preprints by Mingyuan Wang in quantum information, semiconductor heterostructures, and astronomical instrumentation.',
+await page('/publications/','Publications | Mingyuan Wang','Papers and code by Mingyuan Wang on stabilizer codes, CSS conversion, and GHZ and graph-state distillation, with earlier work in materials physics and astronomy.',
   `${heading('Research output','Publications','Work in quantum information, with earlier publications in condensed-matter physics and astronomical instrumentation.')}
   <section class="section"><div class="section-head"><h2>Preprints</h2></div>${paperList(papers.filter(p => p.status === 'Preprint'))}</section>
   <section class="section"><div class="section-head"><h2>Journal articles</h2></div>${paperList(papers.filter(p => p.journal || p.acceptedBy))}</section>`);
@@ -145,21 +153,22 @@ for (const p of papers) {
       <p class="eyebrow">${p.tag}</p>
       <h1>${esc(p.title)}</h1>
       <p class="authors">${authors(p)}</p>
-      <p class="paper-meta">${publicationVenue(p)} · <time datetime="${p.date}">${longDate(p.date)}</time> · ${esc(paperStatus(p))}</p>
+      <p class="paper-meta">${p.journal ? `${publicationVenue(p)} · ` : ''}<time datetime="${p.date}">${longDate(p.date)}</time> · ${esc(paperStatus(p))}</p>
       ${resources(p, { onDetailPage: true })}
     </div>
     <article class="prose">
       ${abstract}
+      ${p.example ? `<h2>${esc(p.example.heading)}</h2><p>${esc(p.example.text)}</p>` : ''}
       <h2 id="cite">Cite this work</h2>
       <p>${esc(p.authors.join(', '))}. <em>${esc(p.title)}</em>. ${publicationReference(p)}. ${citationDoi}.</p>
       <h2>Related research</h2>
       <p><a href="${p.related || '/research/entanglement-distillation/'}">${esc(p.relatedLabel || 'Entanglement distillation: from GHZ states to graph states')}</a></p>
     </article>`,meta,
-    {'@type':'ScholarlyArticle','@id':absolute(route),url:absolute(route),headline:p.title,name:p.title,author:p.authors.map(a=>a===config.name ? person : {'@type':'Person',name:a}),datePublished:p.date,description:p.description,...(p.abstract ? {abstract:p.abstract,...(p.abstractLicense ? {license:p.abstractLicense} : {})} : {}),creativeWorkStatus:p.status,identifier:[{'@type':'PropertyValue',propertyID:'DOI',value:p.doi},{'@type':'PropertyValue',propertyID:'arXiv',value:p.arxiv}],sameAs:p.journal ? `https://doi.org/${p.doi}` : `https://arxiv.org/abs/${p.arxiv}`,...publicationSchema});
+    {'@type':'ScholarlyArticle','@id':absolute(route),url:absolute(route),headline:p.title,name:p.title,author:p.authors.map(a=>a===config.name ? person : {'@type':'Person',name:a}),datePublished:p.date,description:p.description,...(p.abstract ? {abstract:p.abstract,...(p.abstractLicense ? {license:p.abstractLicense} : {})} : {}),creativeWorkStatus:p.status,identifier:[{'@type':'PropertyValue',propertyID:'DOI',value:p.doi},{'@type':'PropertyValue',propertyID:'arXiv',value:p.arxiv}],sameAs:p.journal ? `https://doi.org/${p.doi}` : arxivUrl(p),...publicationSchema});
   await writeFile(path.join(out,route.slice(1),'citation.bib'),bib(p));
 }
 
-await page('/research/','Research | Mingyuan Wang','Mingyuan Wang’s research on multipartite entanglement and quantum error correction, with directions in distributed quantum systems and fault-tolerant circuit design.',
+await page('/research/','Research | Mingyuan Wang','Mingyuan Wang studies local equivalence of stabilizer codes, conversion to CSS form, and multipartite entanglement distillation for quantum networks.',
   `${heading('Quantum information','Research','Structure, noise, and finite resources in quantum information processing.')}${await content('research')}`);
 
 await page('/research/entanglement-distillation/','Entanglement Distillation: GHZ & Graph States | Mingyuan Wang','GHZ-preserving gates, affine binary representations, and graph-state purification across local Clifford orbits, with papers and research software.',

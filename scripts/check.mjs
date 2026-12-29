@@ -68,6 +68,8 @@ if (origin) {
   assert.doesNotMatch(home,/rel="canonical"/);
 }
 const papers = JSON.parse(await readFile(new URL('../content/publications.json',import.meta.url),'utf8'));
+const publications = await readFile(path.join(root,'publications','index.html'),'utf8');
+const research = await readFile(path.join(root,'research','index.html'),'utf8');
 assert.equal(new Set(papers.map(p=>p.description)).size,papers.length,'Duplicate paper descriptions');
 for (const p of papers) {
   const html = await readFile(path.join(root,'publications',p.slug,'index.html'),'utf8');
@@ -83,6 +85,18 @@ for (const p of papers) {
   const citation = await readFile(path.join(root,'publications',p.slug,'citation.bib'),'utf8');
   assert.ok(citation.includes(p.authors.join(' and ')));
   const schema = schemaOf(html);
+  const arxiv = `https://arxiv.org/abs/${p.arxiv}`;
+  assert.equal(schema.sameAs,p.journal ? `https://doi.org/${p.doi}` : arxiv);
+  if (!p.journal) {
+    const link = `href="${arxiv}">arXiv:${p.arxiv}</a>`;
+    for (const page of [cv,publications,html]) {
+      assert.ok(page.includes(link),`Missing direct arXiv link for ${p.slug}`);
+    }
+  }
+  if (p.slug === 'lu-to-css' || p.slug === 'lc-to-css') {
+    const section = research.split(`<article id="${p.slug}">`)[1]?.split('</article>')[0];
+    assert.ok(section?.includes(`href="${arxiv}">${p.tag} (arXiv:${p.arxiv})</a>`),`Incorrect source for ${p.slug}`);
+  }
   assert.equal(schema['@type'],'ScholarlyArticle');
   assert.equal(schema.description,p.description);
   assert.deepEqual(schema.author.map(a=>a.name),p.authors);

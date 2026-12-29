@@ -8,7 +8,7 @@ export function renderCv(academic, papers, { esc, authors, paperStatus, publicat
   const publicationEntries = entries => entries.map(p => `
     <li><a href="/publications/${p.slug}/">${esc(p.title)}</a>
       <p class="authors">${authors(p)}</p>
-      <p class="cv-publication-meta">${publicationReference(p)} · ${esc(paperStatus(p))}</p>
+      <p class="cv-publication-meta">${publicationReference(p, { linkPreprint: true })} · ${esc(paperStatus(p))}</p>
     </li>`).join('');
   const sections = [
     ['profile', 'Research profile'], ['education', 'Education'],
