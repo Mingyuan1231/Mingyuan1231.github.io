@@ -5,9 +5,10 @@
   <div class="topic-list">
     <article id="lu-to-css">
       <p class="project-status">Preprint · quantum error correction</p>
-      <h2><a href="/publications/lu-to-css/">Finding CSS representatives with single-qubit unitaries</a></h2>
-      <p>I proved that all CSS codes in a given local-unitary orbit belong to one local Clifford class. My polynomial-time algorithms test local-unitary equivalence between stabilizer codes and find CSS representatives. Both construct the single-qubit gates whenever a conversion exists.</p>
-      <p>In my distance-three examples, a single transversal T layer switches a CSS code to a stabilizer code outside every CSS local Clifford class. The switch implements a logical T† and takes an encoded |+⟩ to a magic state in the new encoding.</p>
+      <h2><a href="/publications/lu-to-css/">Local-unitary equivalence of stabilizer codes in polynomial time</a></h2>
+      <p>I developed a deterministic polynomial-time algorithm that decides whether <strong>two stabilizer codes</strong> on the same labeled qubits are related by a product of single-qubit unitaries. It works for any number of logical qubits. For equivalent codes, it constructs the exact gates that map one code space onto the other.</p>
+      <p>A second polynomial-time algorithm takes <strong>one stabilizer code</strong> and decides whether its local-unitary orbit contains a CSS code. If so, it constructs the signed CSS checks and the single-qubit gates for the conversion. I proved that all CSS codes in the same orbit are local Clifford equivalent.</p>
+      <p>I also showed how the phases of a transversal diagonal layer determine whether it maps a CSS code to a stabilizer code and, if so, which logical gate it implements. In my distance-three examples, a single transversal T layer switches to a code outside every CSS local Clifford class. The switch implements a logical T† and turns an encoded |+⟩ into a magic state.</p>
     </article>
     <article id="lc-to-css">
       <p class="project-status">Preprint · quantum error correction</p>
