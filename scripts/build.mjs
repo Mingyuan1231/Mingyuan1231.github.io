@@ -67,9 +67,17 @@ function publicationReference(p) {
   const issue = p.issue ? `(${esc(p.issue)})` : '';
   return `<em>${esc(p.journal)}</em> ${esc(p.volume)}${issue}, ${esc(p.pages || p.articleNumber)} (${p.date.slice(0,4)})`;
 }
-function resources(p,detail=false) {
-  const journalPdf = p.journalPdf ? `<a href="${esc(p.journalPdf)}">Journal PDF</a>` : '';
-  return `<div class="links">${detail ? '' : `<a href="/publications/${p.slug}/">Paper details</a>`}${p.journal ? `<a href="https://doi.org/${p.doi}">Journal article</a>` : ''}${journalPdf}<a href="https://arxiv.org/abs/${p.arxiv}">${p.journal ? 'Preprint' : 'arXiv'}</a><a href="https://arxiv.org/pdf/${p.arxiv}">${p.journal ? 'Preprint PDF' : 'PDF'}</a>${p.code ? `<a href="${p.code}">Code</a>` : ''}${p.archive ? `<a href="${p.archive}">Archived code</a>` : ''}<a href="/publications/${p.slug}/citation.bib" download>BibTeX</a></div>`;
+function resources(p, detail = false) {
+  const links = [];
+  if (!detail) links.push(`<a href="/publications/${p.slug}/">Details</a>`);
+  if (p.journal) links.push(`<a href="https://doi.org/${p.doi}">${detail ? 'Journal article' : 'Journal'}</a>`);
+  if (detail && p.journalPdf) links.push(`<a href="${esc(p.journalPdf)}">Journal PDF</a>`);
+  links.push(`<a href="https://arxiv.org/abs/${p.arxiv}">${detail && p.journal ? 'Preprint' : 'arXiv'}</a>`);
+  if (detail) links.push(`<a href="https://arxiv.org/pdf/${p.arxiv}">${p.journal ? 'Preprint PDF' : 'PDF'}</a>`);
+  if (p.code) links.push(`<a href="${esc(p.code)}">Code</a>`);
+  if (detail && p.archive) links.push(`<a href="${esc(p.archive)}">Archived code</a>`);
+  if (detail) links.push(`<a href="/publications/${p.slug}/citation.bib" download>BibTeX</a>`);
+  return `<div class="links">${links.join('')}</div>`;
 }
 function paperList(entries=papers) {
   return entries.map(p=>`<article class="paper"><div class="paper-year">${p.date.slice(0,4)}</div><div><h3><a href="/publications/${p.slug}/">${esc(p.title)}</a></h3><p class="authors">${authors(p)}</p><span class="tag">${esc(paperStatus(p))}</span><p class="publication-venue">${publicationReference(p)}</p><p class="summary">${esc(p.summary)}</p>${resources(p)}</div></article>`).join('');
