@@ -78,8 +78,20 @@ function resources(p, { onDetailPage = false } = {}) {
   if (p.code) links.push(`<a href="${esc(p.code)}">Code</a>`);
   return `<div class="links">${links.join('')}</div>`;
 }
-function paperList(entries=papers) {
-  return entries.map(p=>`<article class="paper"><div class="paper-year">${p.date.slice(0,4)}</div><div><h3><a href="/publications/${p.slug}/">${esc(p.title)}</a></h3><p class="authors">${authors(p)}</p><span class="tag">${esc(paperStatus(p))}</span><p class="publication-venue">${publicationReference(p)}</p><p class="summary">${esc(p.summary)}</p>${resources(p)}</div></article>`).join('');
+function paperList(entries = papers) {
+  return entries.map(p => {
+    const note = p.acceptedBy ? paperStatus(p) : p.submittedTo ? `Submitted to ${p.submittedTo}` : '';
+    return `<article class="paper">
+      <div class="paper-year">${p.date.slice(0,4)}</div>
+      <div>
+        <h3><a href="/publications/${p.slug}/">${esc(p.title)}</a></h3>
+        <p class="authors">${authors(p)}</p>
+        <p class="publication-venue">${publicationVenue(p)}${note ? ` · ${esc(note)}` : ''}</p>
+        <p class="summary">${esc(p.summary)}</p>
+        ${resources(p)}
+      </div>
+    </article>`;
+  }).join('');
 }
 function heading(kicker,title,intro='') {
   return `<div class="page-top"><p class="eyebrow">${kicker}</p><h1>${title}</h1>${intro ? `<p class="lead">${intro}</p>` : ''}</div>`;

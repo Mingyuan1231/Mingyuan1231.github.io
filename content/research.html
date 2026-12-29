@@ -6,23 +6,20 @@
     <article id="lu-to-css">
       <p class="project-status">Preprint · quantum error correction</p>
       <h2><a href="/publications/lu-to-css/">Finding CSS representatives with single-qubit unitaries</a></h2>
-      <p>Can a change of basis on each physical qubit turn a stabilizer code into a CSS code? I proved that whenever this is possible, every reachable CSS code belongs to the same local Clifford class. I give polynomial-time algorithms to find such a representative and to decide whether two stabilizer codes are related by single-qubit unitaries. Both return the gates when a conversion exists.</p>
-      <p>Changing the encoding can also perform a logical operation. In my distance-three examples, one transversal T layer switches a CSS code into a stabilizer code outside every CSS local Clifford class. The switch implements a logical T† and takes an encoded |+⟩ to a magic state in the new encoding.</p>
-      <a href="/publications/lu-to-css/">Paper and code →</a>
+      <p>I proved that all CSS codes in a given local-unitary orbit belong to one local Clifford class. My polynomial-time algorithms test local-unitary equivalence between stabilizer codes and find CSS representatives. Both construct the single-qubit gates whenever a conversion exists.</p>
+      <p>In my distance-three examples, a single transversal T layer switches a CSS code to a stabilizer code outside every CSS local Clifford class. The switch implements a logical T† and takes an encoded |+⟩ to a magic state in the new encoding.</p>
     </article>
     <article id="lc-to-css">
       <p class="project-status">Preprint · quantum error correction</p>
       <h2><a href="/publications/lc-to-css/">Local Clifford equivalence to CSS codes</a></h2>
-      <p>CSS codes support decoding and fault-tolerant logical operations through separate pure X and pure Z stabilizer checks. A code can retain this useful structure even when its supplied generators mix Pauli operators. With Stefan Krastanov, I developed a deterministic polynomial-time algorithm that decides whether a stabilizer code is locally Clifford-equivalent to CSS and constructs the required single-qubit gates and CSS checks.</p>
-      <p>The conversion preserves code parameters and qLDPC sparsity, enabling reuse of CSS decoders. We apply it to resolve open classification questions for published code constructions. For graph states, the same approach gives a necessary-and-sufficient criterion for the existence of a bipartite graph in the local-complementation orbit and constructs one whenever it exists.</p>
-      <a href="/publications/lc-to-css/">Polynomial-time classification and conversion →</a>
+      <p>With Stefan Krastanov, I developed a deterministic polynomial-time algorithm that decides whether a stabilizer code is locally Clifford equivalent to a CSS code. When it is, the algorithm constructs the single-qubit gates and CSS checks. The conversion preserves code parameters and qLDPC sparsity, enabling reuse of CSS decoders.</p>
+      <p>We resolved open classification questions for published codes. For graph states, our method decides whether a local-complementation orbit contains a bipartite graph and constructs one whenever it exists.</p>
     </article>
     <article id="representations">
       <p class="project-status">Entanglement distillation</p>
       <h2><a href="/research/entanglement-distillation/">Compact representations for multipartite entanglement</a></h2>
       <p>For GHZ states, I characterized local Clifford operations that preserve the GHZ basis and represented their action using affine transformations of compact binary labels. This supports efficient gate updates and the optimization of noisy distillation circuits.</p>
       <p>I then extended this approach to graph states. Bipartiteness and leaf structure constrain factorized graph-preserving operations. Organizing these operations across local-complementation orbits connects purification circuits for locally Clifford-equivalent states.</p>
-      <a href="/research/entanglement-distillation/">GHZ and graph-state distillation →</a>
     </article>
     <article id="sequence-control">
       <p class="project-status">Preprint · entanglement distillation</p>
@@ -36,34 +33,27 @@
       <h2><a href="/research/graph-state-synthesis/">Resource-constrained graph-state synthesis</a></h2>
       <p>Different construction plans can produce the same ideal graph state while leaving different error distributions. I am studying which distributions are reachable from a restricted library of noisy resource states and fusion operations.</p>
       <p>My goal is to select decompositions and fusion plans according to the downstream task, including quantum-network and error-correction protocols.</p>
-      <a href="/research/graph-state-synthesis/">Shaping error distributions during synthesis →</a>
     </article>
   </div>
 
   <section id="future-directions">
     <p class="project-status">Future directions</p>
     <h2>Quantum resource and circuit design</h2>
-    <p>I want to extend this work in two connected directions: shaping the errors in a prepared resource, and choosing an equivalent representation that lowers its physical implementation cost.</p>
     <h3 id="distributed-resources">Resource design for quantum networks and error correction</h3>
-    <p>In quantum networks, I aim to bring unequal links, finite memories, probabilistic entanglement generation, and scheduling into the resource-design problem.</p>
-    <p>For distributed fault-tolerant systems, I aim to optimize how encoded or logical entanglement is generated and delivered according to the operations it must support. This connects resource preparation and purification to the requirements of distributed fault-tolerant protocols.</p>
-    <p>For error correction, I am interested in optimizing ancillary states according to the effective syndrome or logical-error model they induce.</p>
-    <h3 id="qec-co-design">Local Clifford representations and hardware-software co-design for QEC</h3>
-    <p>I plan to treat local Clifford (LC) orbits as a hardware-aware compilation space for stabilizer checks and small syndrome-extraction blocks. I would search equivalent graph realizations, compare their two-qubit gate counts, depth, routing requirements, and correlated-fault exposure, and evaluate promising candidates under circuit-level noise.</p>
-    <p>The preferred representation depends on hardware connectivity and noise, so minimum-edge structure is a starting point rather than the final objective. I aim to extend this approach to repeated syndrome extraction and modular fault-tolerant primitives, and ultimately co-design graph representatives, syndrome-extraction circuits, and hardware architectures to reduce logical error rates.</p>
+    <p>I aim to tailor the generation and delivery of logical entanglement to the distributed operations it supports. I plan to study how differences in link quality and finite quantum memories affect the scheduling of probabilistic entanglement generation. For error correction, I want to optimize ancillary states according to how their errors affect syndrome measurements and logical error rates.</p>
+    <h3 id="qec-co-design">Hardware-aware syndrome extraction</h3>
+    <p>The cost of preparing a graph state depends on which qubits can interact directly. Starting from minimum-edge graphs, I plan to search local Clifford orbits for efficient implementations of stabilizer checks and small syndrome-extraction circuits. I will compare two-qubit gate counts, depth, routing costs, and exposure to correlated faults, then test promising designs under circuit-level noise. My goal is to reduce logical error rates in repeated syndrome extraction and modular fault-tolerant protocols.</p>
   </section>
 
   <section id="methods">
     <h2>Methods & software</h2>
-    <p>My tools include stabilizer and Clifford methods, graph algorithms, Monte Carlo simulation, and combinatorial and numerical optimization. I develop scientific software in Julia and also work with Python, MATLAB, and Linux/HPC environments using Slurm.</p>
     <ul>
       <li><a href="https://github.com/Mingyuan1231/GraphStatePartialDistillation">GraphStatePartialDistillation</a> includes the Julia implementation of PairMoment, benchmark data, and Python scripts to reproduce the figures and tables.</li>
       <li><a href="https://github.com/Mingyuan1231/LUtoCSS">LUtoCSS</a> tests local-unitary equivalence of stabilizer codes and finds CSS representatives. The Python package returns explicit single-qubit gates when a conversion exists.</li>
-      <li><a href="https://github.com/Mingyuan1231/LCtoCSS.jl">LCToCSS.jl</a>: local Clifford conversion of stabilizer codes to CSS form, with a QuantumClifford.jl interface. The <a href="https://github.com/Mingyuan1231/LCtoCSS">companion Python repository</a> provides the paper's implementation and reproducibility materials.</li>
-      <li><a href="https://github.com/Mingyuan1231/GHZ_Preserving">GHZPreserving.jl</a>: GHZ-preserving circuit simulation and optimization, with an <a href="https://doi.org/10.5281/zenodo.17470505">archived release on Zenodo</a>.</li>
-      <li><a href="https://github.com/Mingyuan1231/GraphPreserving">GraphPreserving</a>: representations and simulation of graph-preserving operations.</li>
-      <li><a href="https://github.com/qojulia/QuantumOptics.jl">Gaussian quantum-optics tools (QuantumOptics.jl)</a>: a Julia API covering beam splitters, squeezing, loss channels, and covariance-matrix transformations.</li>
+      <li><a href="https://github.com/Mingyuan1231/LCtoCSS.jl">LCToCSS.jl</a> converts stabilizer codes to CSS form using local Clifford gates and includes a QuantumClifford.jl interface. The <a href="https://github.com/Mingyuan1231/LCtoCSS">Python repository</a> contains the paper's implementation and reproducibility materials.</li>
+      <li><a href="https://github.com/Mingyuan1231/GHZ_Preserving">GHZPreserving.jl</a> simulates and optimizes GHZ-preserving circuits.</li>
+      <li><a href="https://github.com/Mingyuan1231/GraphPreserving">GraphPreserving</a> represents and simulates graph-preserving operations.</li>
+      <li><a href="https://github.com/qojulia/QuantumOptics.jl">QuantumOptics.jl</a> includes Gaussian quantum-optics tools for beam splitters, squeezing, loss channels, and covariance-matrix transformations.</li>
     </ul>
   </section>
-  <p>Explore my <a href="/publications/">publications</a> and <a href="/cv/">academic background</a>.</p>
 </div>
