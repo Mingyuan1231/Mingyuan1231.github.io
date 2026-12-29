@@ -5,10 +5,10 @@
   <div class="topic-list">
     <article id="lu-to-css">
       <p class="project-status">Preprint · quantum error correction</p>
-      <h2><a href="/publications/lu-to-css/">Local-unitary equivalence of stabilizer codes in polynomial time</a></h2>
-      <p>I developed a deterministic polynomial-time algorithm that decides whether <strong>two stabilizer codes</strong> on the same labeled qubits are related by a product of single-qubit unitaries. It works for any number of logical qubits. For equivalent codes, it constructs the exact gates that map one code space onto the other.</p>
-      <p>A second polynomial-time algorithm takes <strong>one stabilizer code</strong> and decides whether its local-unitary orbit contains a CSS code. If so, it constructs the signed CSS checks and the single-qubit gates for the conversion. I proved that all CSS codes in the same orbit are local Clifford equivalent.</p>
-      <p>I also showed how the phases of a transversal diagonal layer determine whether it maps a CSS code to a stabilizer code and, if so, which logical gate it implements. In my distance-three examples, a single transversal T layer switches to a code outside every CSS local Clifford class. The switch implements a logical T† and turns an encoded |+⟩ into a magic state.</p>
+      <h2><a href="/publications/lu-to-css/">Local-unitary equivalence and CSS representatives of stabilizer codes</a></h2>
+      <p>A single local-unitary orbit can contain stabilizer states from exponentially many local Clifford classes. I proved that once we find a CSS code in any local-unitary orbit, local Clifford gates suffice to reach every other CSS code in that orbit.</p>
+      <p>Using minimal stabilizer supports, I developed two deterministic polynomial-time algorithms for codes with any number of logical qubits. One finds a CSS representative and constructs its signed checks and the conversion gates, or determines that no representative exists. The other decides local-unitary equivalence between two stabilizer codes and constructs the exact single-qubit gates for equivalent pairs.</p>
+      <p>The input and output codes alone do not determine the logical operation. I showed how the phases of a transversal diagonal layer on a CSS code determine whether the output is a stabilizer code and, if so, which logical gate the layer implements. In my distance-three examples, a single transversal T layer maps a CSS code outside its local Clifford class. The switch implements a logical T† and turns an encoded |+⟩ into a magic state.</p>
     </article>
     <article id="lc-to-css">
       <p class="project-status">Preprint · quantum error correction</p>
