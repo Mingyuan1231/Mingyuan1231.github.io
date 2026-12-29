@@ -18,6 +18,9 @@
   font-size: .87rem;
   margin: 12px 0 0;
 }
+.paper-head { padding-bottom: 0; }
+.paper-meta { text-wrap: balance; }
+.paper-meta time { white-space: nowrap; }
 .current-projects { padding-top: 28px; }
 .current-projects h3 { line-height: 1.45; }
 .cv-layout {

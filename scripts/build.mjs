@@ -62,21 +62,20 @@ function paperStatus(p) {
   if (p.acceptedBy) return `Accepted for publication in ${p.acceptedBy}`;
   return p.submittedTo ? `${p.status} · submitted to ${p.submittedTo}` : p.status;
 }
-function publicationReference(p) {
-  if (!p.journal) return `arXiv:${p.arxiv} (${p.date.slice(0,4)})`;
+function publicationVenue(p) {
+  if (!p.journal) return `arXiv:${p.arxiv}`;
   const issue = p.issue ? `(${esc(p.issue)})` : '';
-  return `<em>${esc(p.journal)}</em> ${esc(p.volume)}${issue}, ${esc(p.pages || p.articleNumber)} (${p.date.slice(0,4)})`;
+  return `<em>${esc(p.journal)}</em> ${esc(p.volume)}${issue}, ${esc(p.pages || p.articleNumber)}`;
 }
-function resources(p, detail = false) {
+function publicationReference(p) {
+  return `${publicationVenue(p)} (${p.date.slice(0,4)})`;
+}
+function resources(p, { onDetailPage = false } = {}) {
   const links = [];
-  if (!detail) links.push(`<a href="/publications/${p.slug}/">Details</a>`);
-  if (p.journal) links.push(`<a href="https://doi.org/${p.doi}">${detail ? 'Journal article' : 'Journal'}</a>`);
-  if (detail && p.journalPdf) links.push(`<a href="${esc(p.journalPdf)}">Journal PDF</a>`);
-  links.push(`<a href="https://arxiv.org/abs/${p.arxiv}">${detail && p.journal ? 'Preprint' : 'arXiv'}</a>`);
-  if (detail) links.push(`<a href="https://arxiv.org/pdf/${p.arxiv}">${p.journal ? 'Preprint PDF' : 'PDF'}</a>`);
+  if (!onDetailPage) links.push(`<a href="/publications/${p.slug}/">Details</a>`);
+  if (p.journal) links.push(`<a href="https://doi.org/${p.doi}">Journal</a>`);
+  links.push(`<a href="https://arxiv.org/abs/${p.arxiv}">arXiv</a>`);
   if (p.code) links.push(`<a href="${esc(p.code)}">Code</a>`);
-  if (detail && p.archive) links.push(`<a href="${esc(p.archive)}">Archived code</a>`);
-  if (detail) links.push(`<a href="/publications/${p.slug}/citation.bib" download>BibTeX</a>`);
   return `<div class="links">${links.join('')}</div>`;
 }
 function paperList(entries=papers) {
@@ -129,7 +128,21 @@ for (const p of papers) {
     publicationSchema.isAccessibleForFree = true;
   }
   await page(route,`${p.title} | Mingyuan Wang`,p.summary,
-    `<div class="page-top paper-head"><p class="breadcrumb"><a href="/publications/">Publications</a> / ${p.date.slice(0,4)}</p><p class="eyebrow">${p.tag}</p><h1>${esc(p.title)}</h1><p class="authors">${authors(p)}</p><p class="paper-meta">${esc(paperStatus(p))}<br>${p.journal ? 'Published' : 'Preprint submitted'} ${longDate(p.date)} · <a href="${paperLink}">${p.useArxivLink ? 'arXiv' : 'DOI'}</a></p><p class="publication-venue">${publicationReference(p)}</p></div><article class="prose">${abstract}${resources(p,true)}<h2 id="cite">Cite this work</h2><p>${esc(p.authors.join(', '))}. <em>${esc(p.title)}</em>. ${publicationReference(p)}. ${citationDoi}.</p><details><summary>BibTeX citation</summary><pre><code>${esc(bib(p))}</code></pre></details><a href="${route}citation.bib" download>Download BibTeX</a><h2>Related research</h2><p><a href="${p.related || '/research/entanglement-distillation/'}">${esc(p.relatedLabel || 'Entanglement distillation: from GHZ states to graph states')}</a></p></article>`,meta,
+    `<div class="page-top paper-head">
+      <p class="breadcrumb"><a href="/publications/">Publications</a> / ${p.date.slice(0,4)}</p>
+      <p class="eyebrow">${p.tag}</p>
+      <h1>${esc(p.title)}</h1>
+      <p class="authors">${authors(p)}</p>
+      <p class="paper-meta">${publicationVenue(p)} · <time datetime="${p.date}">${longDate(p.date)}</time> · ${esc(paperStatus(p))}</p>
+      ${resources(p, { onDetailPage: true })}
+    </div>
+    <article class="prose">
+      ${abstract}
+      <h2 id="cite">Cite this work</h2>
+      <p>${esc(p.authors.join(', '))}. <em>${esc(p.title)}</em>. ${publicationReference(p)}. ${citationDoi}.</p>
+      <h2>Related research</h2>
+      <p><a href="${p.related || '/research/entanglement-distillation/'}">${esc(p.relatedLabel || 'Entanglement distillation: from GHZ states to graph states')}</a></p>
+    </article>`,meta,
     {'@type':'ScholarlyArticle','@id':absolute(route),url:absolute(route),headline:p.title,name:p.title,author:p.authors.map(a=>a===config.name ? person : {'@type':'Person',name:a}),datePublished:p.date,description:p.summary,...(p.abstract ? {abstract:p.abstract,...(p.abstractLicense ? {license:p.abstractLicense} : {})} : {}),creativeWorkStatus:p.status,identifier:[{'@type':'PropertyValue',propertyID:'DOI',value:p.doi},{'@type':'PropertyValue',propertyID:'arXiv',value:p.arxiv}],sameAs:p.journal ? `https://doi.org/${p.doi}` : `https://arxiv.org/abs/${p.arxiv}`,...publicationSchema});
   await writeFile(path.join(out,route.slice(1),'citation.bib'),bib(p));
 }
