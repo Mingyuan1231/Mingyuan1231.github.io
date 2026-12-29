@@ -10,7 +10,6 @@
     "arxiv": "2612.35645",
     "primaryClass": "quant-ph",
     "doi": "10.48550/arXiv.2612.35645",
-    "useArxivLink": true,
     "code": "https://github.com/Mingyuan1231/GraphStatePartialDistillation",
     "tag": "Graph-state distillation",
     "summary": "Reordering the same stabilizer checks can turn a loss of graph-state fidelity into a gain. I developed PairMoment to choose the order by tracking which errors the remaining checks can detect.",
