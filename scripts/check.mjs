@@ -5,17 +5,23 @@ import assert from 'node:assert/strict';
 const root = fileURLToPath(new URL('../dist/',import.meta.url));
 async function walk(dir) {return (await Promise.all((await readdir(dir,{withFileTypes:true})).map(e=>e.isDirectory()?walk(path.join(dir,e.name)):path.join(dir,e.name)))).flat();}
 const files = await walk(root);
+const pages = files.filter(file=>file.endsWith('.html'));
 let links = 0;
-for (const file of files.filter(f=>f.endsWith('.html'))) {
+for (const file of pages) {
   const html = await readFile(file,'utf8');
   assert.equal((html.match(/<h1[ >]/g)||[]).length,1,`${file}: expected one h1`);
   assert.match(html,/<html lang="en">/);
   assert.match(html,/<meta name="description" content="[^"]+">/);
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);
-  for (const m of html.matchAll(/(?:href|src)="(\/[^"#]*)(?:#[^"]*)?"/g)) {
-    let target = path.join(root,m[1]);
-    if (m[1].endsWith('/')) target = path.join(target,'index.html');
-    assert.ok((await stat(target)).isFile(),`${file}: missing ${m[1]}`);
+  for (const [,ref] of html.matchAll(/(?:href|src)="([/#][^"]*)"/g)) {
+    const [pathname,fragment] = ref.split('#');
+    let target = pathname ? path.join(root,pathname) : file;
+    if (pathname.endsWith('/')) target = path.join(target,'index.html');
+    assert.ok((await stat(target)).isFile(),`${file}: missing ${pathname}`);
+    if (fragment) {
+      const linkedHtml = target === file ? html : await readFile(target,'utf8');
+      assert.ok(linkedHtml.includes(`id="${fragment}"`),`${file}: broken link ${ref}`);
+    }
     links++;
   }
   assert.doesNotMatch(html,/undefined|TODO|Lorem ipsum|<script (?:src|defer)/);
@@ -28,20 +34,42 @@ if (origin) {
   assert.ok(home.includes(`rel="canonical" href="${origin}/"`));
   assert.doesNotMatch(home,/name="robots" content="noindex"/);
   assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
-  assert.ok((await readFile(path.join(root,'sitemap.xml'),'utf8')).includes(`${origin}/publications/ghz-preserving-gates/`));
+  assert.match(robots,/User-agent: OAI-SearchBot\s+Allow: \/\s/);
+  const sitemap = await readFile(path.join(root,'sitemap.xml'),'utf8');
+  const routes = pages.filter(file=>path.basename(file)==='index.html')
+    .map(file=>'/'+path.relative(root,file).split(path.sep).join('/').replace(/index\.html$/,''));
+  assert.equal([...sitemap.matchAll(/<url>/g)].length,routes.length);
+  for (const route of routes) {
+    const date = config.lastModified[route];
+    if (date) assert.equal(new Date(date).toISOString().slice(0,10),date);
+    const stamp = date ? `<lastmod>${date}</lastmod>` : '';
+    assert.ok(sitemap.includes(`<url><loc>${origin}${route}</loc>${stamp}</url>`),`Incorrect sitemap entry for ${route}`);
+  }
 } else {
   assert.match(home,/name="robots" content="noindex"/);
   assert.match(robots,/Disallow: \//);
   assert.doesNotMatch(home,/rel="canonical"/);
 }
 const papers = JSON.parse(await readFile(new URL('../content/publications.json',import.meta.url),'utf8'));
+assert.equal(new Set(papers.map(p=>p.description)).size,papers.length,'Duplicate paper descriptions');
 for (const p of papers) {
   const html = await readFile(path.join(root,'publications',p.slug,'index.html'),'utf8');
+  assert.ok(p.description?.trim(),`Missing description for ${p.slug}`);
+  const description = html.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.ok(html.includes(`<meta property="og:description" content="${description}">`));
+  if (origin) assert.ok(html.includes(`rel="canonical" href="${origin}/publications/${p.slug}/"`));
+  for (const [,url] of html.matchAll(/<meta name="citation_pdf_url" content="([^"]+)">/g)) {
+    assert.equal(new URL('.',url).href,`${origin}/publications/${p.slug}/`);
+  }
   assert.equal((html.match(/name="citation_author"/g)||[]).length,p.authors.length);
   assert.ok(html.includes(`content="${p.doi}"`));
   const citation = await readFile(path.join(root,'publications',p.slug,'citation.bib'),'utf8');
   assert.ok(citation.includes(p.authors.join(' and ')));
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(schema['@type'],'ScholarlyArticle');
+  assert.equal(schema.description,p.description);
+  assert.deepEqual(schema.author.map(a=>a.name),p.authors);
+  assert.equal(schema.abstract,p.abstract);
   assert.equal(schema.creativeWorkStatus,p.status);
   assert.equal(schema.datePublished,p.date);
   if (p.journal) {
@@ -63,4 +91,4 @@ for (const p of papers) {
     assert.doesNotMatch(html,/name="citation_journal_title"/);
   }
 }
-console.log(`Verified ${files.filter(f=>f.endsWith('.html')).length} pages, ${links} local links/assets, JSON-LD, indexing mode, and citations.`);
+console.log(`Verified ${pages.length} pages, ${links} local links/assets, anchors, JSON-LD, indexing mode, sitemap, and citations.`);

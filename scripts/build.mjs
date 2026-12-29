@@ -125,10 +125,10 @@ await page('/publications/','Publications | Mingyuan Wang','Journal articles and
 for (const p of papers) {
   const route = `/publications/${p.slug}/`;
   const issueMeta = p.issue ? `<meta name="citation_issue" content="${esc(p.issue)}">` : '';
-  const pdfMeta = p.journalPdf ? `<meta name="citation_pdf_url" content="${esc(p.journalPdf)}">` : '';
-  const journalMeta = p.journal ? `<meta name="citation_journal_title" content="${esc(p.journal)}"><meta name="citation_volume" content="${esc(p.volume)}">${issueMeta}${pdfMeta}<meta name="citation_firstpage" content="${esc(p.pages ? p.pages.split('–')[0] : p.articleNumber)}">${p.pages ? `<meta name="citation_lastpage" content="${esc(p.pages.split('–')[1])}">` : ''}` : '';
+  const journalMeta = p.journal ? `<meta name="citation_journal_title" content="${esc(p.journal)}"><meta name="citation_volume" content="${esc(p.volume)}">${issueMeta}<meta name="citation_firstpage" content="${esc(p.pages ? p.pages.split('–')[0] : p.articleNumber)}">${p.pages ? `<meta name="citation_lastpage" content="${esc(p.pages.split('–')[1])}">` : ''}` : '';
   const meta = `<meta name="citation_title" content="${esc(p.title)}">${p.authors.map(a=>`<meta name="citation_author" content="${esc(a)}">`).join('')}<meta name="citation_publication_date" content="${p.date.replaceAll('-','/')}"><meta name="citation_doi" content="${p.doi}"><meta name="citation_arxiv_id" content="${p.arxiv}">${journalMeta}`;
-  const abstract = p.abstract ? `<h2 id="abstract">Abstract</h2><p class="abstract">${esc(p.abstract)}</p>` : `<h2 id="summary">Research summary</h2><p>${esc(p.summary)}</p>`;
+  const abstractSource = p.abstractSource ? ` (${esc(p.abstractSource)} version)` : '';
+  const abstract = p.abstract ? `<h2 id="abstract">Abstract${abstractSource}</h2><p class="abstract">${esc(p.abstract)}</p>` : `<h2 id="summary">Research summary</h2><p>${esc(p.summary)}</p>`;
   const paperLink = paperUrl(p);
   const citationDoi = p.useArxivLink ? esc(p.doi) : `<a href="${paperLink}">${esc(p.doi)}</a>`;
   const publicationSchema = {};
@@ -139,7 +139,7 @@ for (const p of papers) {
   } else {
     publicationSchema.isAccessibleForFree = true;
   }
-  await page(route,`${p.title} | Mingyuan Wang`,p.summary,
+  await page(route,`${p.title} | Mingyuan Wang`,p.description,
     `<div class="page-top paper-head">
       <p class="breadcrumb"><a href="/publications/">Publications</a> / ${p.date.slice(0,4)}</p>
       <p class="eyebrow">${p.tag}</p>
@@ -155,7 +155,7 @@ for (const p of papers) {
       <h2>Related research</h2>
       <p><a href="${p.related || '/research/entanglement-distillation/'}">${esc(p.relatedLabel || 'Entanglement distillation: from GHZ states to graph states')}</a></p>
     </article>`,meta,
-    {'@type':'ScholarlyArticle','@id':absolute(route),url:absolute(route),headline:p.title,name:p.title,author:p.authors.map(a=>a===config.name ? person : {'@type':'Person',name:a}),datePublished:p.date,description:p.summary,...(p.abstract ? {abstract:p.abstract,...(p.abstractLicense ? {license:p.abstractLicense} : {})} : {}),creativeWorkStatus:p.status,identifier:[{'@type':'PropertyValue',propertyID:'DOI',value:p.doi},{'@type':'PropertyValue',propertyID:'arXiv',value:p.arxiv}],sameAs:p.journal ? `https://doi.org/${p.doi}` : `https://arxiv.org/abs/${p.arxiv}`,...publicationSchema});
+    {'@type':'ScholarlyArticle','@id':absolute(route),url:absolute(route),headline:p.title,name:p.title,author:p.authors.map(a=>a===config.name ? person : {'@type':'Person',name:a}),datePublished:p.date,description:p.description,...(p.abstract ? {abstract:p.abstract,...(p.abstractLicense ? {license:p.abstractLicense} : {})} : {}),creativeWorkStatus:p.status,identifier:[{'@type':'PropertyValue',propertyID:'DOI',value:p.doi},{'@type':'PropertyValue',propertyID:'arXiv',value:p.arxiv}],sameAs:p.journal ? `https://doi.org/${p.doi}` : `https://arxiv.org/abs/${p.arxiv}`,...publicationSchema});
   await writeFile(path.join(out,route.slice(1),'citation.bib'),bib(p));
 }
 
@@ -177,5 +177,12 @@ await page('/cv/','Academic CV & Contact | Mingyuan Wang','Mingyuan Wang, Physic
 await page('/404.html','Page Not Found | Mingyuan Wang','The requested page could not be found.',`${heading('404','Page not found','The page may have moved or the address may be incorrect.')}<div class="prose"><p><a href="/">Return to the homepage</a> or <a href="/publications/">browse publications</a>.</p></div>`);
 await writeFile(path.join(out,'.nojekyll'),'');
 await writeFile(path.join(out,'robots.txt'),origin ? `User-agent: *\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n');
-if (origin) await writeFile(path.join(out,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(route=>`<url><loc>${esc(absolute(route))}</loc><lastmod>${config.updated}</lastmod></url>`).join('')}</urlset>\n`);
+if (origin) {
+  const entries = routes.map(route => {
+    const date = config.lastModified[route];
+    const lastmod = date ? `<lastmod>${esc(date)}</lastmod>` : '';
+    return `<url><loc>${esc(absolute(route))}</loc>${lastmod}</url>`;
+  });
+  await writeFile(path.join(out,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`);
+}
 console.log(`Built ${routes.length + 1} HTML pages into dist. ${origin ? `Canonical origin: ${origin}` : 'Local preview only: no production domain configured; indexing disabled.'}`);

@@ -10,8 +10,8 @@
   <h2>What does PairMoment track?</h2>
   <p>PairMoment tracks the probability of a stabilizer sign error at each vertex and the probability of simultaneous errors at each pair of vertices. These correlations let me estimate how passing a check at one vertex changes the error probabilities elsewhere. The search stores O(n²) moments per candidate state for a graph with n vertices.</p>
 
-  <h2>What changes for a quantum network?</h2>
-  <p>When a check fails, the parties can stop before preparing the auxiliary states for later checks. In my resource comparison, the sequences selected with PairMoment improved mean output fidelity and consumed fewer auxiliary qubits per accepted output on average than random sequences.</p>
+  <h2>How does check order affect the cost per accepted output?</h2>
+  <p>If a check fails, the parties can stop before preparing the remaining auxiliary states. Across the settings in which all strategies improved fidelity, the sequences I selected with PairMoment achieved higher mean output fidelity and used fewer auxiliary qubits per accepted output on average than random sequences.</p>
 
   <h2>Code and data</h2>
   <p>The <a href="https://github.com/Mingyuan1231/GraphStatePartialDistillation">public repository</a> contains the search algorithm, the selected sequences, and scripts to reproduce the figures and tables. My earlier work on <a href="/research/entanglement-distillation/">GHZ and graph-state distillation</a> explores how to choose the gates in a purification circuit.</p>
