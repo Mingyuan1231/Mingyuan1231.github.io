@@ -30,6 +30,29 @@ const person = {
   memberOf:[{'@type':'Organization',name:'Krastanov Lab',url:'https://lab.krastanov.org/'},{'@type':'Organization',name:'Center for Quantum Networks (NSF ERC)',url:config.cqn}], knowsAbout:['Entanglement distillation','Quantum error correction','Graph-state purification','Quantum networks','Distributed quantum computing','Fault-tolerant quantum computing','Stabilizer formalism','Clifford circuits','Combinatorial optimization'],
 };
 const routes = [];
+const researchTopics = {
+  '/research/': ['Stabilizer code equivalence', 'CSS codes', 'Multipartite entanglement distillation', 'Graph-state synthesis'],
+  '/research/entanglement-distillation/': ['GHZ state distillation', 'Graph-state purification', 'Local complementation orbits'],
+  '/research/sequence-control/': ['Partial graph-state distillation', 'Stabilizer check order', 'PairMoment'],
+  '/research/graph-state-synthesis/': ['Graph-state synthesis', 'Fusion operations', 'Quantum networks'],
+};
+
+function publicationSource(p) {
+  return p.journal ? `https://doi.org/${p.doi}` : arxivUrl(p);
+}
+
+function webPageSchema(route, title, description, body) {
+  const page = {'@type':'WebPage', url:absolute(route), name:title, description};
+  const topics = researchTopics[route];
+  if (!topics) return {...page, about:person};
+  // Keep the citations in sync with the paper links that readers can follow.
+  const citation = papers.filter(p => body.includes(`href="/publications/${p.slug}/`))
+    .map(p => ({
+      '@type': 'ScholarlyArticle', '@id': absolute(`/publications/${p.slug}/`),
+      name: p.title, sameAs: publicationSource(p)
+    }));
+  return {...page, author:person, about:topics.map(name => ({'@type':'Thing', name})), citation};
+}
 
 function frame(route, title, description, body, extra = '', schema) {
   const nav = [['/','About'],['/research/','Research'],['/publications/','Publications'],['/cv/','CV & contact']];
@@ -44,7 +67,7 @@ ${origin && route !== '/404.html' ? `<link rel="canonical" href="${esc(absolute(
 <meta property="og:type" content="${route.startsWith('/publications/') && route !== '/publications/' ? 'article' : 'website'}">
 <meta property="og:site_name" content="Mingyuan Wang"><meta property="og:locale" content="en_US">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="stylesheet" href="${stylesheet}">
-${extra}<script type="application/ld+json">${json({'@context':'https://schema.org',...(schema || {'@type':'WebPage',url:absolute(route),name:title,description,about:person})})}</script>
+${extra}<script type="application/ld+json">${json({'@context':'https://schema.org',...(schema || webPageSchema(route,title,description,body))})}</script>
 </head><body><a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap header-inner"><a href="/" class="brand">Mingyuan Wang<span>.</span></a><nav aria-label="Main navigation">${nav.map(([url,label])=>`<a href="${url}"${active === url ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav></div></header>
 <main id="main" class="wrap">${body}</main>
@@ -82,16 +105,22 @@ function resources(p, { onDetailPage = false } = {}) {
   if (!onDetailPage) links.push(`<a href="/publications/${p.slug}/">Details</a>`);
   if (p.journal) links.push(`<a href="https://doi.org/${p.doi}">Journal</a>`);
   links.push(p.journal ? `<a href="${arxivUrl(p)}">arXiv</a>` : arxivLink(p));
-  if (p.implementations) {
+  if (p.implementations?.length === 1) {
+    links.push(`<a href="${esc(p.implementations[0].url)}">Code</a>`);
+  } else if (p.implementations) {
     for (const { name, language, url } of p.implementations) {
       const label = onDetailPage ? `${name} (${language})` : language;
       const accessible = onDetailPage ? '' : ` aria-label="${esc(language)} code on GitHub for ${esc(name)}"`;
       links.push(`<a href="${esc(url)}"${accessible}>${esc(label)}</a>`);
     }
-  } else if (p.code) {
-    links.push(`<a href="${esc(p.code)}">Code</a>`);
   }
   return `<div class="links">${links.join(' ')}</div>`;
+}
+function renderExample(example) {
+  if (!example) return '';
+  const text = esc(example.text).replace(/\[([^\]]+)\]\(\/publications\/([a-z0-9-]+)\/\)/g,
+    '<a href="/publications/$2/">$1</a>');
+  return `<h2 id="example">${esc(example.heading)}</h2><p>${text}</p>`;
 }
 function paperList(entries = papers) {
   return entries.map(p => {
@@ -153,7 +182,7 @@ for (const p of papers) {
       '@type': 'SoftwareSourceCode', '@id': url, name, url,
       codeRepository: url, programmingLanguage: language,
       author: { '@type': 'Person', '@id': person['@id'], name: config.name },
-      isBasedOn: arxivUrl(p)
+      isBasedOn: publicationSource(p)
     }));
   }
   if (p.journal) {
@@ -174,21 +203,21 @@ for (const p of papers) {
     </div>
     <article class="prose">
       ${abstract}
-      ${p.example ? `<h2>${esc(p.example.heading)}</h2><p>${esc(p.example.text)}</p>` : ''}
+      ${renderExample(p.example)}
       <h2 id="cite">Cite this work</h2>
       <p>${esc(p.authors.join(', '))}. <em>${esc(p.title)}</em>. ${publicationReference(p)}. ${citationDoi}.</p>
       <h2>Related research</h2>
       <p><a href="${p.related || '/research/entanglement-distillation/'}">${esc(p.relatedLabel || 'Entanglement distillation: from GHZ states to graph states')}</a></p>
     </article>`,meta,
-    {'@type':'ScholarlyArticle','@id':absolute(route),url:absolute(route),headline:p.title,name:p.title,author:p.authors.map(a=>a===config.name ? person : {'@type':'Person',name:a}),datePublished:p.date,description:p.description,...(p.abstract ? {abstract:p.abstract,...(p.abstractLicense ? {license:p.abstractLicense} : {})} : {}),creativeWorkStatus:p.status,identifier:[{'@type':'PropertyValue',propertyID:'DOI',value:p.doi},{'@type':'PropertyValue',propertyID:'arXiv',value:p.arxiv}],sameAs:p.journal ? `https://doi.org/${p.doi}` : arxivUrl(p),...publicationSchema});
+    {'@type':'ScholarlyArticle','@id':absolute(route),url:absolute(route),headline:p.title,name:p.title,author:p.authors.map(a=>a===config.name ? person : {'@type':'Person',name:a}),datePublished:p.date,description:p.description,...(p.abstract ? {abstract:p.abstract,...(p.abstractLicense ? {license:p.abstractLicense} : {})} : {}),creativeWorkStatus:p.status,identifier:[{'@type':'PropertyValue',propertyID:'DOI',value:p.doi},{'@type':'PropertyValue',propertyID:'arXiv',value:p.arxiv}],sameAs:publicationSource(p),...publicationSchema});
   await writeFile(path.join(out,route.slice(1),'citation.bib'),bib(p));
 }
 
 await page('/research/','Research | Mingyuan Wang','Mingyuan Wang studies local equivalence of stabilizer codes, conversion to CSS form, and multipartite entanglement distillation for quantum networks.',
   `${heading('Quantum information','Research','Structure, noise, and finite resources in quantum information processing.')}${await content('research')}`);
 
-await page('/research/entanglement-distillation/','Entanglement Distillation: GHZ & Graph States | Mingyuan Wang','GHZ-preserving gates, affine binary representations, and graph-state purification across local Clifford orbits, with papers and research software.',
-  `${heading('Research overview','Entanglement distillation','Compact representations for multipartite quantum protocols.')}${await content('entanglement-distillation')}`);
+await page('/research/entanglement-distillation/','Entanglement Distillation: GHZ & Graph States | Mingyuan Wang','How GHZ-preserving gates speed up circuit searches and how local complementation orbits let one purification circuit serve many graph states.',
+  `${heading('Research overview','Entanglement distillation','How can we purify GHZ and graph states with noisy gates and limited memory?')}${await content('entanglement-distillation')}`);
 
 await page('/research/sequence-control/','Check Order in Partial Graph-State Distillation | Mingyuan Wang','How the order of stabilizer checks changes graph-state fidelity and the number of auxiliary qubits consumed in partial distillation.',
   `${heading('Entanglement distillation','Check order in partial graph-state distillation','How can the same checks improve a graph state in one order and degrade it in another?')}${await content('sequence-control')}`);

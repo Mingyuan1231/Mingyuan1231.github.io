@@ -1,8 +1,8 @@
 <article class="prose">
   <p id="abstract">Mingyuan Wang. <a href="/publications/sequence-dependence/">Sequence Dependence in the Partial Distillation of Graph States</a>. <a href="https://doi.org/10.48550/arXiv.2612.35645">arXiv:2612.35645</a> (2026).</p>
 
-  <h2>Why does order matter if the stabilizers commute?</h2>
-  <p>Reordering the same commuting checks can turn a fidelity loss into a gain. In partial graph-state distillation, a small auxiliary state shared by a vertex and its neighbors lets us check one stabilizer of a large graph state. Even with perfect gates, an error in the auxiliary state can propagate to the target. A later check may detect that error. If the relevant check has already taken place, the error can survive the entire pass.</p>
+  <h2>Why does stabilizer check order matter?</h2>
+  <p>In partial graph-state distillation, changing the order of the same commuting checks can turn a fidelity loss into a gain. A small auxiliary state shared by a vertex and its neighbors lets us check one stabilizer of a large graph state. Even with perfect gates, the check can transfer an error from the auxiliary state to the target. Whether the <a href="/publications/sequence-dependence/#example">transferred error escapes detection</a> depends on which checks remain.</p>
 
   <h2>Why can a greedy choice fail?</h2>
   <p>Two states with the same fidelity can have different errors. The remaining checks may catch most of the errors in one state and very few in the other. Choosing the check that gives the highest immediate fidelity can rule out every sequence that would improve the target by the end of the pass.</p>

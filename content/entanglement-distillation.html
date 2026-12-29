@@ -1,14 +1,14 @@
 <article class="prose">
   <p>Entanglement distillation uses noisy copies of a shared quantum state to produce a smaller number of higher-fidelity copies. For Greenberger–Horne–Zeilinger (GHZ) states and more general graph states, we can search for distillation circuits by tracking how gates permute binary error labels.</p>
 
-  <h2 id="ghz-distillation">GHZ distillation under gate and measurement noise</h2>
+  <h2 id="ghz-distillation">GHZ state distillation under gate and measurement noise</h2>
   <p>In <a href="/publications/ghz-preserving-gates/">GHZ-Preserving Gates and Optimized Distillation Circuits</a> (<em>Quantum</em> 10, 2295, 2026), we represent local Clifford operations that preserve the GHZ basis as affine transformations of binary labels. Each gate updates a label in O(1) time. This makes it practical to search for distillation circuits tailored to a given noise model.</p>
 
   <h3>How do GHZ distillation circuits trade fidelity for success probability?</h3>
   <p>A protocol can raise output fidelity by discarding more runs. To compare circuits, we fixed the number of input GHZ states and required each candidate to match or exceed the success probability of recurrent pumping. In our simulations, optimized circuits achieved higher output fidelity. Some used more memory per node than pumping.</p>
 
   <h2 id="graph-state-purification">Graph-state purification across local Clifford orbits</h2>
-  <p>In our <a href="/publications/graph-state-purification/">graph-state purification preprint</a>, we show how bipartiteness and leaf configurations constrain factorized graph-preserving Clifford operations. We design circuits for minimum-edge representatives of local-complementation orbits. A change of local basis then adapts each circuit to every graph state in the same orbit.</p>
+  <p>For <a href="/publications/graph-state-purification/">entanglement distillation of graph states</a>, we can choose which graph in a local complementation (LC) orbit to use for circuit design. Local complementation changes the edges among the neighbors of a vertex. It can change the number of leaves and whether the graph is bipartite, both of which affect the available graph-preserving gates. We search for a circuit on a minimum-edge representative, then adapt it to other states in the same LC orbit by changing local bases.</p>
 
   <h3>How can purification continue after the last gate on the target?</h3>
   <p>In one circuit for a five-qubit T graph, an early gate correlates the error labels of the target and the other copies. Later gates act on the other copies. Their measurement outcomes reveal errors on the target, so postselection can raise its fidelity without exposing it to another noisy gate.</p>

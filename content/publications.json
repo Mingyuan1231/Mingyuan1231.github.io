@@ -10,10 +10,16 @@
     "arxiv": "2612.35645",
     "primaryClass": "quant-ph",
     "doi": "10.48550/arXiv.2612.35645",
-    "code": "https://github.com/Mingyuan1231/GraphStatePartialDistillation",
+    "implementations": [
+      { "name": "GraphStatePartialDistillation", "language": ["Julia", "Python"], "url": "https://github.com/Mingyuan1231/GraphStatePartialDistillation" }
+    ],
     "tag": "Graph-state distillation",
     "summary": "In partial graph-state distillation, reordering commuting stabilizer checks can turn a fidelity loss into a gain. An auxiliary state can introduce an error after the last check that could detect it. I developed PairMoment, which uses pairwise stabilizer correlations to guide the choice of check order.",
-    "description": "Mingyuan Wang shows why check order changes graph-state fidelity in partial distillation and how PairMoment uses stabilizer correlations to select a sequence.",
+    "description": "Mingyuan Wang explains why stabilizer check order matters in partial graph-state distillation and how PairMoment uses error correlations to select a sequence.",
+    "example": {
+      "heading": "Why can the order of commuting stabilizer checks change the output fidelity?",
+      "text": "Consider checks 6 and 7 on the seven-qubit graph state in Figure 3. During check 7, a Z error on an auxiliary qubit propagates through an ideal CNOT to vertex 6 of the target. Check 7 still passes because the error leaves its measured parity unchanged. On an otherwise ideal target, only check 6 can detect the error. Checking 6 after 7 catches it. Checking 6 first lets it survive the entire pass."
+    },
     "abstract": "Conventional graph state purification consumes multiple copies of the target. For large graphs, even a second copy can be difficult to prepare and distribute with sufficient fidelity. We use the term partial distillation for protocols that purify a single target with auxiliary states on small subgraphs. An auxiliary state on a vertex and its neighbors lets us check that vertex's stabilizer generator. Although the generators commute, reordering the checks can turn a fidelity loss into a gain. Even ideal circuits can transfer auxiliary-state errors after the last opportunity to detect them. Checking n generators once each gives n! sequences. Greedily maximizing immediate fidelity avoids exhaustive search but can eliminate every purifying sequence. Fidelity alone cannot reveal which errors remain detectable. To guide sequence selection, we develop PairMoment, a reduced model that uses pairwise stabilizer correlations to predict how postselection changes error probabilities. It reduces storage per candidate state from 2ⁿ graph-basis coefficients to O(n²) moments. Exhaustive comparisons confirm that PairMoment achieves near-optimal output fidelity across graph topologies and noise levels. In our resource comparison, PairMoment yields higher mean fidelity than random selection while using fewer auxiliary qubits per accepted output on average. On larger graphs, our sequences raise the target fidelity even when every randomly sampled sequence lowers it. Check order thus provides an additional degree of freedom in protocol design.",
     "related": "/research/sequence-control/",
     "relatedLabel": "How check order affects partial graph-state distillation"
@@ -38,7 +44,7 @@
     "description": "Mingyuan Wang’s algorithms for LU equivalence and LU-to-CSS conversion of stabilizer codes (arXiv:2612.11944) are available in LUtoCSS (Python) and LUEquivalence.jl (Julia).",
     "example": {
       "heading": "Can LU-to-CSS conversion succeed when LC-to-CSS conversion fails?",
-      "text": "Yes. In Proposition C.1, I give a [[27,1,3]] stabilizer code that no product of single-qubit Clifford gates can convert to CSS form. Applying T† to every qubit converts it to a CSS code. Running the switch in reverse with a transversal T layer implements a logical T† in the encodings used in the paper."
+      "text": "Yes. The [LC-to-CSS test](/publications/lc-to-css/) rules out every product of single-qubit Clifford gates for the [[27,1,3]] stabilizer code in Proposition C.1. Applying T† to every qubit converts this code to CSS form. Running the switch in reverse with a transversal T layer implements a logical T† in the encodings used in the paper."
     },
     "abstract": "Local unitaries can map a single stabilizer state to states in exponentially many distinct local Clifford classes. We prove that any two Calderbank–Shor–Steane (CSS) codes in the same local-unitary orbit are local Clifford equivalent. We give one algorithm that decides local-unitary equivalence between two stabilizer codes and another that finds a CSS representative in a given code’s local-unitary orbit or determines that none exists. Both use minimal stabilizer supports to reduce their graph-state searches to binary affine equations. For arbitrary [[n,k]] codes specified by independent generators, each algorithm uses Õ(n⁴) bit operations and constructs the local gates whenever a conversion exists. Moreover, we show how the phases of a transversal diagonal layer on a CSS code determine whether the output is a stabilizer code and, if so, which logical gate the layer implements. In our distance-three examples, a single transversal T layer maps the entire CSS code space onto a stabilizer code whose local Clifford class contains no CSS code. The switch itself implements a logical T†, taking an encoded |+⟩ directly to a magic state in the new encoding.",
     "related": "/research/#lu-to-css",
@@ -87,10 +93,16 @@
     "featured": true,
     "arxiv": "2606.23809",
     "doi": "10.48550/arXiv.2606.23809",
-    "code": "https://github.com/Mingyuan1231/GraphPreserving",
+    "implementations": [
+      { "name": "GraphPreserving", "language": "Julia", "url": "https://github.com/Mingyuan1231/GraphPreserving" }
+    ],
     "tag": "Graph-state purification",
     "summary": "A purification circuit designed for one graph state can be adapted to every graph state in its local Clifford orbit by changing local bases. We search for circuits using minimum-edge representatives and factorized graph-preserving operations. In finite-size simulations with gate and measurement noise, optimized circuits can outperform standard recurrence protocols.",
-    "description": "Mingyuan Wang and colleagues use factorized graph-preserving operations to design purification circuits for graph states in the same local Clifford orbit.",
+    "description": "Mingyuan Wang and colleagues show how the choice of graph in a local complementation (LC) orbit affects the gates available for graph-state purification.",
+    "example": {
+      "heading": "When does the choice of graph in an LC orbit affect entanglement distillation?",
+      "text": "The four-qubit path and cycle belong to the same local complementation (LC) orbit. The path is a minimum-edge representative with two leaves. Each leaf allows extra graph-preserving gates in our circuit search. In Figure 10, optimizing on the path gave us a small advantage in output fidelity, most clearly when we had few copies of the graph state and low input fidelity. The two graphs gave nearly identical results under the standard nested protocol."
+    },
     "related": "/research/entanglement-distillation/#graph-state-purification",
     "relatedLabel": "Graph-state purification across local Clifford orbits",
     "abstract": "Graph states form a broad class of multipartite entangled states underlying measurement-based quantum computation, quantum networks, and stabilizer codes. However, systematic entanglement distillation for arbitrary graph states remains challenging because the circuit design space grows rapidly with the number of parties. We introduce a group of Clifford operations that we call \"factorized graph-preserving\". It enables us to efficiently enumerate and optimize graph-state purification circuits at finite size for realistic noisy hardware. These operations map products of graph-basis states to products of graph-basis states, so their action can be represented as permutations of graph-basis labels. Moreover, this useful gate set admits a compact factorized description determined by simple graph-theoretic features. This structure also allows, after some initial cached precomputation, drastically lower computational complexity for simulating a gate. We further organize these operations over local-complementation (LC) orbits using minimum-edge representatives (MERs), which let us design purification circuits that apply to all locally equivalent graph states (up to a basis change). Using this framework, we optimize noisy finite-size multipartite distillation circuits for several graph-state families. Numerical results show that the resulting graph-preserving circuits can outperform standard recurrence-based purification protocols under realistic gate and measurement noise. Our results establish LC-orbit structure and factorized graph-preserving operations as practical tools for scalable, topology-aware and hardware-constrained graph-state distillation protocol design. Our work can also be interpreted as a graph-based heuristic for finding transversal gates."
@@ -112,11 +124,17 @@
     "featured": true,
     "arxiv": "2510.25854",
     "doi": "10.22331/q-2026-12-09-2295",
-    "code": "https://github.com/Mingyuan1231/GHZ_Preserving",
+    "implementations": [
+      { "name": "GHZPreserving.jl", "language": "Julia", "url": "https://github.com/Mingyuan1231/GHZ_Preserving" }
+    ],
     "archive": "https://doi.org/10.5281/zenodo.17470505",
     "tag": "GHZ entanglement distillation",
     "summary": "We simulate gates that preserve the Greenberger–Horne–Zeilinger (GHZ) basis by updating binary labels in O(1) time per gate. This lets us search for GHZ distillation circuits tailored to gate and measurement noise. In simulations, our circuits could reach a target fidelity with fewer input GHZ states than standard protocols.",
-    "description": "Mingyuan Wang and colleagues use constant-time GHZ label updates to optimize entanglement distillation under gate and measurement noise. Quantum 10, 2295 (2026).",
+    "description": "Mingyuan Wang and colleagues optimize GHZ state distillation under gate and measurement noise and compare it with entanglement pumping. Quantum 10, 2295 (2026).",
+    "example": {
+      "heading": "How does GHZ state distillation compare with entanglement pumping?",
+      "text": "In Figure 3, we compared circuits using four, five or six raw GHZ states, with gate and measurement error rates both set to 1%. For each input fidelity and number of copies, we required the circuit to succeed at least as often as recurrent pumping. The optimized circuits achieved higher output fidelity. Pumping needs two qubits of memory per node, while some of the optimized circuits used more."
+    },
     "related": "/research/entanglement-distillation/#ghz-distillation",
     "relatedLabel": "GHZ distillation under gate and measurement noise",
     "abstract": "Greenberger-Horne-Zeilinger (GHZ) states play a central role in quantum computing and communication protocols, as a typical multipartite entanglement resource. This work introduces an efficient enumeration and simulation method for circuits that preserve and distill noisy GHZ states, significantly reducing the simulation complexity of a gate on n qubits, from exponential O(2ⁿ) for standard state-vector methods or O(n) for Clifford circuits, to a constant O(1) for the method presented here. This method has profound implications for the design of quantum networks, where preservation and purification of entanglement with minimal resource overhead is critical. In particular, we demonstrate the use of the new method in an optimization procedure enabled by the fast simulation, that discovers GHZ distillation circuits far outperforming the state of the art. Fine-tuning to arbitrary noise models is possible as well. We also show that the method naturally extends to graph states that are local Clifford equivalent to GHZ states.",

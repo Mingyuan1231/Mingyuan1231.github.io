@@ -70,6 +70,20 @@ if (origin) {
 const papers = JSON.parse(await readFile(new URL('../content/publications.json',import.meta.url),'utf8'));
 const publications = await readFile(path.join(root,'publications','index.html'),'utf8');
 const research = await readFile(path.join(root,'research','index.html'),'utf8');
+for (const file of pages.filter(file => file.startsWith(path.join(root,'research') + path.sep))) {
+  const html = await readFile(file,'utf8');
+  const schema = schemaOf(html);
+  assert.equal(schema.author['@id'],person['@id']);
+  assert.ok(schema.about.length && schema.about.every(topic => topic.name && topic['@type'] === 'Thing'));
+  const paths = new Set([...html.matchAll(/href="(\/publications\/[a-z0-9-]+\/)(?:#[^"]*)?"/g)].map(m=>m[1]));
+  assert.ok(paths.size && schema.citation.length === paths.size, `Mismatched research citations in ${file}`);
+  for (const ref of paths) {
+    const article = schemaOf(await readFile(path.join(root,ref,'index.html'),'utf8'));
+    const cited = schema.citation.find(c => c.name === article.name);
+    assert.equal(cited?.sameAs,article.sameAs);
+    assert.equal(cited['@id'],article['@id']);
+  }
+}
 assert.equal(new Set(papers.map(p=>p.description)).size,papers.length,'Duplicate paper descriptions');
 for (const p of papers) {
   const html = await readFile(path.join(root,'publications',p.slug,'index.html'),'utf8');
@@ -101,22 +115,30 @@ for (const p of papers) {
     const item = publications.split(`href="/publications/${p.slug}/">Details</a>`)[1].split('</div>')[0];
     const codeLinks = [...item.matchAll(/<a href="(https:\/\/github\.com\/[^"]+)"[^>]*>([^<]+)<\/a>/g)];
     assert.deepEqual(codeLinks.map(([,href,label])=>[href,label]),p.implementations.map(r=>[r.url,r.language]));
-    assert.equal(schema.subjectOf.length,2);
     for (const {name, language, url} of p.implementations) {
       const label = `${name} (${language})`;
       for (const page of [html,research]) {
         assert.ok(page.includes(`href="${url}">${label}</a>`),`Incorrect repository link for ${name}`);
       }
       assert.ok(cv.includes(label),`Missing ${name} in the CV`);
+    }
+  }
+  if (p.slug === 'lu-to-css') assert.ok(html.includes('href="/publications/lc-to-css/">LC-to-CSS test</a>'));
+  if (p.implementations) {
+    assert.ok(research.includes(`href="/publications/${p.slug}/"`),`Missing paper link for ${p.slug}`);
+    assert.ok(html.includes(`<h2 id="example">${p.example.heading}</h2>`));
+    assert.equal(schema.subjectOf.length,p.implementations.length);
+    for (const {name, language, url} of p.implementations) {
+      if (p.implementations.length === 1) {
+        for (const page of [publications,html]) assert.ok(page.includes(`href="${url}">Code</a>`));
+      }
       const software = schema.subjectOf.find(entry=>entry.name===name);
       assert.equal(software['@type'],'SoftwareSourceCode');
       assert.equal(software.codeRepository,url);
-      assert.equal(software.programmingLanguage,language);
-      assert.equal(software.isBasedOn,arxiv);
+      assert.deepEqual(software.programmingLanguage,language);
+      assert.equal(software.isBasedOn,schema.sameAs);
       assert.equal(software.author['@id'],person['@id']);
     }
-  } else if (p.code) {
-    assert.ok(html.includes(`href="${p.code}">Code</a>`),`Missing code for ${p.slug}`);
   }
   assert.equal(schema['@type'],'ScholarlyArticle');
   assert.equal(schema.description,p.description);
