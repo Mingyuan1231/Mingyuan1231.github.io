@@ -82,8 +82,16 @@ function resources(p, { onDetailPage = false } = {}) {
   if (!onDetailPage) links.push(`<a href="/publications/${p.slug}/">Details</a>`);
   if (p.journal) links.push(`<a href="https://doi.org/${p.doi}">Journal</a>`);
   links.push(p.journal ? `<a href="${arxivUrl(p)}">arXiv</a>` : arxivLink(p));
-  if (p.code) links.push(`<a href="${esc(p.code)}">Code</a>`);
-  return `<div class="links">${links.join('')}</div>`;
+  if (p.implementations) {
+    for (const { name, language, url } of p.implementations) {
+      const label = onDetailPage ? `${name} (${language})` : language;
+      const accessible = onDetailPage ? '' : ` aria-label="${esc(language)} code on GitHub for ${esc(name)}"`;
+      links.push(`<a href="${esc(url)}"${accessible}>${esc(label)}</a>`);
+    }
+  } else if (p.code) {
+    links.push(`<a href="${esc(p.code)}">Code</a>`);
+  }
+  return `<div class="links">${links.join(' ')}</div>`;
 }
 function paperList(entries = papers) {
   return entries.map(p => {
@@ -140,6 +148,14 @@ for (const p of papers) {
   const paperLink = paperUrl(p);
   const citationDoi = p.useArxivLink ? esc(p.doi) : `<a href="${paperLink}">${esc(p.doi)}</a>`;
   const publicationSchema = {};
+  if (p.implementations) {
+    publicationSchema.subjectOf = p.implementations.map(({name, language, url}) => ({
+      '@type': 'SoftwareSourceCode', '@id': url, name, url,
+      codeRepository: url, programmingLanguage: language,
+      author: { '@type': 'Person', '@id': person['@id'], name: config.name },
+      isBasedOn: arxivUrl(p)
+    }));
+  }
   if (p.journal) {
     const volume = {'@type':'PublicationVolume',volumeNumber:p.volume,isPartOf:{'@type':'Periodical',name:p.journal}};
     publicationSchema.isPartOf = p.issue ? {'@type':'PublicationIssue',issueNumber:p.issue,isPartOf:volume} : volume;

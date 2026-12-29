@@ -96,6 +96,27 @@ for (const p of papers) {
   if (p.slug === 'lu-to-css' || p.slug === 'lc-to-css') {
     const section = research.split(`<article id="${p.slug}">`)[1]?.split('</article>')[0];
     assert.ok(section?.includes(`href="${arxiv}">${p.tag} (arXiv:${p.arxiv})</a>`),`Incorrect source for ${p.slug}`);
+    assert.deepEqual(p.implementations.map(repo=>repo.language),['Python','Julia']);
+    assert.equal(new Set(p.implementations.map(repo=>repo.url)).size,2);
+    const item = publications.split(`href="/publications/${p.slug}/">Details</a>`)[1].split('</div>')[0];
+    const codeLinks = [...item.matchAll(/<a href="(https:\/\/github\.com\/[^"]+)"[^>]*>([^<]+)<\/a>/g)];
+    assert.deepEqual(codeLinks.map(([,href,label])=>[href,label]),p.implementations.map(r=>[r.url,r.language]));
+    assert.equal(schema.subjectOf.length,2);
+    for (const {name, language, url} of p.implementations) {
+      const label = `${name} (${language})`;
+      for (const page of [html,research]) {
+        assert.ok(page.includes(`href="${url}">${label}</a>`),`Incorrect repository link for ${name}`);
+      }
+      assert.ok(cv.includes(label),`Missing ${name} in the CV`);
+      const software = schema.subjectOf.find(entry=>entry.name===name);
+      assert.equal(software['@type'],'SoftwareSourceCode');
+      assert.equal(software.codeRepository,url);
+      assert.equal(software.programmingLanguage,language);
+      assert.equal(software.isBasedOn,arxiv);
+      assert.equal(software.author['@id'],person['@id']);
+    }
+  } else if (p.code) {
+    assert.ok(html.includes(`href="${p.code}">Code</a>`),`Missing code for ${p.slug}`);
   }
   assert.equal(schema['@type'],'ScholarlyArticle');
   assert.equal(schema.description,p.description);

@@ -35,7 +35,7 @@
       "status": "Preprint",
       "url": "/publications/lu-to-css/",
       "points": [
-        "Proved that all Calderbank–Shor–Steane (CSS) codes in a given local-unitary (LU) orbit are local Clifford (LC) equivalent. Developed and implemented polynomial-time algorithms for LU equivalence of stabilizer codes and LU-to-CSS conversion in the LUtoCSS Python package.",
+        "Proved that all Calderbank–Shor–Steane (CSS) codes in a given local-unitary (LU) orbit are local Clifford (LC) equivalent. Developed polynomial-time algorithms for LU equivalence of stabilizer codes and LU-to-CSS conversion. Implemented both in LUtoCSS (Python) and LUEquivalence.jl (Julia).",
         "Constructed distance-three examples in which a transversal T layer switches the code and implements a logical T†, preparing a magic state from an encoded |+⟩."
       ]
     },
@@ -44,7 +44,7 @@
       "status": "Preprint",
       "url": "/publications/lc-to-css/",
       "points": [
-        "Developed a deterministic polynomial-time algorithm for LC-to-CSS conversion that preserves code parameters and check sparsity. Implemented the algorithm in Python and in the Julia package LCToCSS.jl.",
+        "Developed a deterministic polynomial-time algorithm for LC-to-CSS conversion that preserves code parameters and check sparsity. Implemented the algorithm in LCtoCSS (Python) and LCToCSS.jl (Julia).",
         "Resolved open classification questions for published quantum codes. Derived a criterion for the existence of a bipartite graph in a local-complementation orbit and an algorithm to construct one whenever it exists."
       ]
     },

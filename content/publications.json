@@ -29,10 +29,13 @@
     "arxiv": "2612.11944",
     "primaryClass": "quant-ph",
     "doi": "10.48550/arXiv.2612.11944",
-    "code": "https://github.com/Mingyuan1231/LUtoCSS",
+    "implementations": [
+      { "name": "LUtoCSS", "language": "Python", "url": "https://github.com/Mingyuan1231/LUtoCSS" },
+      { "name": "LUEquivalence.jl", "language": "Julia", "url": "https://github.com/Mingyuan1231/LUEquivalence.jl" }
+    ],
     "tag": "LU to CSS",
     "summary": "I prove that all CSS codes in a given local-unitary (LU) orbit belong to one local Clifford class. I give polynomial-time algorithms for LU-to-CSS conversion and LU equivalence between arbitrary stabilizer codes. The conversion itself can implement a logical gate. In my examples, a transversal T layer switches encodings and prepares an encoded magic state.",
-    "description": "Mingyuan Wang’s LU-to-CSS paper (arXiv:2612.11944) proves that all CSS codes in one local-unitary orbit belong to a single local Clifford class.",
+    "description": "Mingyuan Wang’s algorithms for LU equivalence and LU-to-CSS conversion of stabilizer codes (arXiv:2612.11944) are available in LUtoCSS (Python) and LUEquivalence.jl (Julia).",
     "example": {
       "heading": "Can LU-to-CSS conversion succeed when LC-to-CSS conversion fails?",
       "text": "Yes. In Proposition C.1, I give a [[27,1,3]] stabilizer code that no product of single-qubit Clifford gates can convert to CSS form. Applying T† to every qubit converts it to a CSS code. Running the switch in reverse with a transversal T layer implements a logical T† in the encodings used in the paper."
@@ -54,7 +57,10 @@
     "arxiv": "2610.28737",
     "primaryClass": "quant-ph",
     "doi": "10.48550/arXiv.2610.28737",
-    "code": "https://github.com/Mingyuan1231/LCtoCSS",
+    "implementations": [
+      { "name": "LCtoCSS", "language": "Python", "url": "https://github.com/Mingyuan1231/LCtoCSS" },
+      { "name": "LCToCSS.jl", "language": "Julia", "url": "https://github.com/Mingyuan1231/LCtoCSS.jl" }
+    ],
     "tag": "LC to CSS",
     "summary": "Can single-qubit Clifford gates transform a given stabilizer code into a Calderbank–Shor–Steane (CSS) code? Stefan Krastanov and I solved the LC-to-CSS problem with a deterministic polynomial-time algorithm. It constructs the gates and CSS checks whenever a conversion exists, preserves check sparsity, and lets us reuse CSS decoders.",
     "description": "Mingyuan Wang and Stefan Krastanov give a polynomial-time LC-to-CSS algorithm that constructs local Clifford gates and CSS checks (arXiv:2610.28737).",
