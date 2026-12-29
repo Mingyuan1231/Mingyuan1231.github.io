@@ -12,6 +12,7 @@ for (const file of pages) {
   assert.equal((html.match(/<h1[ >]/g)||[]).length,1,`${file}: expected one h1`);
   assert.match(html,/<html lang="en">/);
   assert.match(html,/<meta name="description" content="[^"]+">/);
+  assert.doesNotMatch(html,/<footer class="site-footer"/,`${file}: duplicate profile footer`);
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);
   for (const [,ref] of html.matchAll(/(?:href|src)="([/#][^"]*)"/g)) {
     const [pathname,fragment] = ref.split('#');
@@ -29,6 +30,22 @@ for (const file of pages) {
 const config = JSON.parse(await readFile(new URL('../site.config.json',import.meta.url),'utf8'));
 const origin = (process.env.SITE_URL || config.url).replace(/\/$/,'');
 const home = await readFile(path.join(root,'index.html'),'utf8');
+const cv = await readFile(path.join(root,'cv','index.html'),'utf8');
+const schemaOf = html => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+const person = schemaOf(home).mainEntity;
+assert.equal(person['@type'],'Person');
+if (origin) assert.equal(person['@id'],`${origin}/#person`);
+for (const url of [config.scholar,config.orcid,config.umassProfile,config.cqnProfile,config.github,config.linkedin,config.wikidata]) {
+  assert.ok(person.sameAs.includes(url),`Missing profile reference: ${url}`);
+}
+assert.equal(schemaOf(cv).about['@id'],person['@id']);
+assert.doesNotMatch(home,/<div class="links">/);
+assert.equal((cv.match(/id="contact"/g)||[]).length,1);
+const contact = cv.match(/<address id="contact"[^>]*>([\s\S]*?)<\/address>/);
+assert.ok(contact && contact.index < cv.indexOf('id="profile"'),'Contact must precede the CV sections');
+assert.deepEqual([...contact[1].matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
+  [`mailto:${config.email}`,config.scholar,config.orcid]);
+assert.ok(contact[1].includes(`>${config.email}</a>`),'Email address must be visible');
 const robots = await readFile(path.join(root,'robots.txt'),'utf8');
 if (origin) {
   assert.ok(home.includes(`rel="canonical" href="${origin}/"`));
@@ -65,10 +82,11 @@ for (const p of papers) {
   assert.ok(html.includes(`content="${p.doi}"`));
   const citation = await readFile(path.join(root,'publications',p.slug,'citation.bib'),'utf8');
   assert.ok(citation.includes(p.authors.join(' and ')));
-  const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const schema = schemaOf(html);
   assert.equal(schema['@type'],'ScholarlyArticle');
   assert.equal(schema.description,p.description);
   assert.deepEqual(schema.author.map(a=>a.name),p.authors);
+  assert.equal(schema.author.find(a=>a.name===config.name)['@id'],person['@id']);
   assert.equal(schema.abstract,p.abstract);
   assert.equal(schema.creativeWorkStatus,p.status);
   assert.equal(schema.datePublished,p.date);

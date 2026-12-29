@@ -15,9 +15,20 @@ export function renderCv(academic, papers, { esc, authors, paperStatus, publicat
     ['research-experience', 'Research experience'], ['publications', 'Publications'],
     ['talks', 'Selected talks'], ['expertise', 'Technical expertise'],
     ['service', 'Leadership & teaching'], ['earlier-research', 'Earlier research'],
-    ['contact', 'Contact'],
   ];
-  return `<div class="cv-layout">
+  return `<div class="page-top cv-head">
+    <p class="eyebrow">${esc(config.name)}</p>
+    <h1>Curriculum vitae</h1>
+    <p class="lead">Department of Physics · University of Massachusetts Amherst</p>
+    <address id="contact" class="cv-contact" aria-label="Contact information">
+      <a href="mailto:${esc(config.email)}">${esc(config.email)}</a>
+      <span class="cv-profiles">
+        <a href="${esc(config.scholar)}" rel="me">Google Scholar</a>
+        <a href="${esc(config.orcid)}" rel="me">ORCID</a>
+      </span>
+    </address>
+  </div>
+  <div class="cv-layout">
     <aside class="cv-index"><nav aria-label="Academic profile sections">
       ${sections.map(([id,label]) => `<a href="#${id}">${label}</a>`).join('')}
     </nav></aside>
@@ -47,11 +58,6 @@ export function renderCv(academic, papers, { esc, authors, paperStatus, publicat
         ${timeline(academic.teaching)}
       </section>
       <section id="earlier-research"><h2>Earlier research experience</h2>${timeline(academic.earlierRoles)}</section>
-      <section class="contact" id="contact"><h2>Get in touch</h2>
-        <p><a href="mailto:${config.email}">${config.email}</a></p>
-        <p>Department of Physics<br>University of Massachusetts Amherst<br>Amherst, Massachusetts, USA</p>
-        <div class="links" aria-label="Academic and professional profiles"><a href="${config.umassProfile}" rel="me">UMass Physics</a><a href="${config.cqnProfile}" rel="me">CQN profile</a><a href="${esc(config.scholar)}" rel="me">Google Scholar</a><a href="${config.orcid}" rel="me">ORCID</a><a href="${config.linkedin}" rel="me">LinkedIn</a><a href="${config.github}" rel="me">GitHub</a><a href="${config.wikidata}" rel="me">Wikidata</a><a href="${config.lab}">Krastanov Lab</a></div>
-      </section>
     </div>
   </div>`;
 }
