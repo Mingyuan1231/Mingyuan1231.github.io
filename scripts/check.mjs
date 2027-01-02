@@ -89,8 +89,14 @@ assert.deepEqual(cvOrder,bySubmission.map(p=>[
 assert.equal(cvGroups.length,new Set(cvOrder.map(([month])=>month)).size);
 const cvTalks = cv.split('<section id="talks"')[1].split('</section>')[0];
 const {talks} = JSON.parse(await readFile(new URL('../content/academic.json',import.meta.url),'utf8'));
-const talkDates = [...cvTalks.matchAll(/<div class="when"><time datetime="([\d-]+)"/g)].map(m=>m[1]);
-assert.deepEqual(talkDates,talks.map(t=>t.date));
+const talkGroups = [...cvTalks.matchAll(/<h4 id="talk-([\d-]+)"><time datetime="\1"[^>]*>[\s\S]*?<\/ol>/g)];
+const talkDates = talkGroups.map(m=>m[1]);
+assert.deepEqual(talkDates,[...new Set(talks.map(t=>t.date))]);
+for (const [group,date] of talkGroups) {
+  assert.ok(group.includes(`aria-labelledby="talk-year-${date.slice(0,4)} talk-${date}"`));
+  const locations = [...group.matchAll(/<span class="place">([^<]+)<\/span>/g)].map(m=>m[1]);
+  assert.deepEqual(locations,talks.filter(t=>t.date===date).map(t=>t.location));
+}
 for (const [section, dates] of [[cvPapers, cvGroups.map(m=>m[1])], [cvTalks, talkDates]]) {
   const years = [...section.matchAll(/<h3 id="\w+-year-(\d{4})"><time datetime="\1">\1<\/time>/g)].map(m=>m[1]);
   assert.deepEqual(years,[...new Set(dates.map(date=>date.slice(0,4)))]);

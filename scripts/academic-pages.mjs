@@ -8,13 +8,18 @@ function monthLabel(date) {
   return `<time datetime="${date}">${label}</time>`;
 }
 
-function byYear(entries, dateOf, prefix, renderEntries) {
+function byYearAndMonth(entries, dateOf, prefix, renderItem, guideId) {
   const groups = Map.groupBy(entries, entry => dateOf(entry).slice(0,4));
+  const guide = guideId ? ` aria-describedby="${guideId}"` : '';
   return Array.from(groups, ([year, items]) => {
     const id = `${prefix}-year-${year}`;
+    const months = Map.groupBy(items, dateOf);
     return `<div class="year-group">
       <h3 id="${id}"><time datetime="${year}">${year}</time></h3>
-      <div>${renderEntries(items, id)}</div>
+      <div>${Array.from(months, ([month, rows]) => `<div class="month-group">
+        <h4 id="${prefix}-${month}"${guide}>${monthLabel(month)}</h4>
+        <ol aria-labelledby="${id} ${prefix}-${month}">${rows.map(renderItem).join('')}</ol>
+      </div>`).join('\n')}</div>
     </div>`;
   }).join('\n');
 }
@@ -42,11 +47,7 @@ function publicationList(papers, {esc, arxivLink, publicationSource}) {
   return `<section id="publications" aria-labelledby="h-publications">
     <div class="pub-heading"><h2 id="h-publications">Publications</h2><p class="pub-stats">${stats}</p></div>
     <div class="pub-headings"><span id="time-guide">First on arXiv</span><span>Title &amp; source</span></div>
-    ${byYear(sorted, arxivMonth, 'pub', (items, yearId) =>
-      Array.from(Map.groupBy(items, arxivMonth), ([month, entries]) => `<div class="pub-month">
-        <h4 id="pub-${month}" aria-describedby="time-guide">${monthLabel(month)}</h4>
-        <ol aria-labelledby="${yearId} pub-${month}">${entries.map(paperRow).join('')}</ol>
-      </div>`).join('\n'))}
+    ${byYearAndMonth(sorted, arxivMonth, 'pub', paperRow, 'time-guide')}
   </section>`;
 }
 
@@ -56,14 +57,18 @@ export function renderCv(academic, papers, helpers) {
     .replace(/\[([^\]]+)\]\(((?:https:\/\/|\/)[^\s)]+)\)/g, '<a href="$2">$1</a>')
     .replaceAll('\n', '<br>');
 
-  function record({id, period, title, url, institution, details, date, location}) {
-    const heading = url ? `<a href="${esc(url)}">${esc(title)}</a>` : esc(title);
-    const tag = date ? 'h4' : 'h3';
+  const heading = (text, url) => url ? `<a href="${esc(url)}">${esc(text)}</a>` : esc(text);
+  function talkRow({event, title, url, location}) {
+    return `<li><h5>${heading(event, url)}</h5>
+      <p class="org">${esc(title)}<span class="place">${esc(location)}</span></p></li>`;
+  }
+
+  function record({id, period, title, url, institution, details}) {
     return `<li class="record"${id ? ` id="${esc(id)}"` : ''}>
-      <div class="when">${date ? monthLabel(date) : esc(period)}</div>
+      <div class="when">${esc(period)}</div>
       <div class="record-body">
-        <${tag}>${heading}</${tag}>
-        <p class="org">${inline(institution)}${location ? `<span class="place">${esc(location)}</span>` : ''}</p>
+        <h3>${heading(title, url)}</h3>
+        <p class="org">${inline(institution)}</p>
         ${details ? `<p class="description">${inline(details)}</p>` : ''}
       </div>
     </li>`;
@@ -73,8 +78,7 @@ export function renderCv(academic, papers, helpers) {
     ['education', 'Education', academic.education],
     ['research-experience', 'Research experience', academic.experience],
     ['publications', 'Publications'],
-    ['talks', 'Selected talks', academic.talks.map(({event, title, ...talk}) =>
-      ({...talk, title:event, institution:title}))],
+    ['talks', 'Selected talks', academic.talks],
     ['service', 'Service & teaching', academic.service.map(item =>
       item.profile ? {...item, url:config[item.profile]} : item)]
   ];
@@ -92,8 +96,7 @@ export function renderCv(academic, papers, helpers) {
     ? publicationList(papers, helpers)
     : `<section id="${id}" aria-labelledby="h-${id}"><h2 id="h-${id}">${esc(label)}</h2>
        ${id === 'talks'
-         ? byYear(entries, item => item.date, 'talk', (items, yearId) =>
-           `<ol aria-labelledby="${yearId}">${items.map(record).join('\n')}</ol>`)
+         ? byYearAndMonth(entries, item => item.date, 'talk', talkRow)
          : `<ol>${entries.map(record).join('\n')}</ol>`}
      </section>`).join('\n')}
   </div>`;
