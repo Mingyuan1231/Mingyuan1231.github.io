@@ -38,16 +38,24 @@ if (origin) assert.equal(person['@id'],`${origin}/#person`);
 for (const url of [config.scholar,config.orcid,config.umassProfile,config.cqnProfile,config.github,config.linkedin,config.wikidata]) {
   assert.ok(person.sameAs.includes(url),`Missing profile reference: ${url}`);
 }
-assert.equal(schemaOf(cv).about['@id'],person['@id']);
+const cvSchema = schemaOf(cv);
+assert.equal(cvSchema['@type'],'ProfilePage');
+assert.equal(cvSchema.about['@id'],person['@id']);
+assert.equal(cvSchema.mainEntity['@id'],person['@id']);
+assert.equal(cvSchema.dateModified,config.lastModified['/cv/']);
 assert.doesNotMatch(home,/<div class="links">/);
 assert.equal((cv.match(/id="contact"/g)||[]).length,1);
 const contact = cv.match(/<address id="contact"[^>]*>([\s\S]*?)<\/address>/);
-assert.ok(contact && contact.index < cv.indexOf('id="profile"'),'Contact must precede the CV sections');
+assert.ok(contact && contact.index < cv.indexOf('id="education"'),'Contact must precede the CV sections');
+assert.deepEqual([...cv.matchAll(/<section id="([^"]+)"/g)].map(m=>m[1]),
+  ['education','research-experience','publications','talks','service']);
 assert.deepEqual([...contact[1].matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
   [`mailto:${config.email}`,config.scholar,config.orcid]);
 assert.ok(contact[1].includes(`>${config.email}</a>`),'Email address must be visible');
 const robots = await readFile(path.join(root,'robots.txt'),'utf8');
 if (origin) {
+  assert.ok(cv.includes(`rel="canonical" href="${origin}/cv/"`));
+  assert.doesNotMatch(cv,/name="robots" content="noindex/);
   assert.ok(home.includes(`rel="canonical" href="${origin}/"`));
   assert.doesNotMatch(home,/name="robots" content="noindex"/);
   assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
@@ -68,6 +76,17 @@ if (origin) {
   assert.doesNotMatch(home,/rel="canonical"/);
 }
 const papers = JSON.parse(await readFile(new URL('../content/publications.json',import.meta.url),'utf8'));
+const cvPapers = cv.split('<section id="publications"')[1].split('</section>')[0];
+assert.ok(cvPapers.includes('First on arXiv'));
+assert.equal(cvSchema.citation.length,papers.length);
+const bySubmission = papers.toSorted((a,b)=>b.arxiv.localeCompare(a.arxiv));
+const cvGroups = [...cvPapers.matchAll(/<h3 id="pub-([\d-]+)"[^>]*><time datetime="\1">[\s\S]*?<\/ol>/g)];
+const cvOrder = cvGroups.flatMap(([group,month]) =>
+  [...group.matchAll(/class="pub-title" href="([^"]+)"/g)].map(m=>[month,m[1]]));
+assert.deepEqual(cvOrder,bySubmission.map(p=>[
+  '20'+p.arxiv.slice(0,2)+'-'+p.arxiv.slice(2,4), `/publications/${p.slug}/`
+]));
+assert.equal(cvGroups.length,new Set(cvOrder.map(([month])=>month)).size);
 const publications = await readFile(path.join(root,'publications','index.html'),'utf8');
 const research = await readFile(path.join(root,'research','index.html'),'utf8');
 for (const file of pages.filter(file => file.startsWith(path.join(root,'research') + path.sep))) {
@@ -100,6 +119,15 @@ for (const p of papers) {
   assert.ok(citation.includes(p.authors.join(' and ')));
   const schema = schemaOf(html);
   const arxiv = `https://arxiv.org/abs/${p.arxiv}`;
+  const reference = cvSchema.citation.find(c=>c.name===p.title);
+  for (const key of ['@type','@id','datePublished','sameAs']) assert.equal(reference[key],schema[key]);
+  assert.deepEqual(reference.author.map(a=>a.name),p.authors);
+  assert.equal(reference.author.find(a=>a.name===config.name)['@id'],person['@id']);
+  if (p.journal) {
+    const year = p.date.slice(0,4);
+    const row = cvPapers.split(`href="/publications/${p.slug}/"`)[1].split('</li>')[0];
+    assert.ok(row.includes(`href="${schema.sameAs}"`) && row.includes(`<time datetime="${year}">(${year})</time>`));
+  }
   assert.equal(schema.sameAs,p.journal ? `https://doi.org/${p.doi}` : arxiv);
   if (!p.journal) {
     const link = `href="${arxiv}">arXiv:${p.arxiv}</a>`;
@@ -120,7 +148,6 @@ for (const p of papers) {
       for (const page of [html,research]) {
         assert.ok(page.includes(`href="${url}">${label}</a>`),`Incorrect repository link for ${name}`);
       }
-      assert.ok(cv.includes(label),`Missing ${name} in the CV`);
     }
   }
   if (p.slug === 'lu-to-css') assert.ok(html.includes('href="/publications/lc-to-css/">LC-to-CSS test</a>'));

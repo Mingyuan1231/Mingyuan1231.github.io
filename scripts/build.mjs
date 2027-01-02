@@ -43,6 +43,19 @@ function publicationSource(p) {
 
 function webPageSchema(route, title, description, body) {
   const page = {'@type':'WebPage', url:absolute(route), name:title, description};
+  if (route === '/cv/') {
+    return {
+      ...page, '@type':'ProfilePage', dateModified:config.lastModified[route],
+      mainEntity:{...person, alumniOf:{'@type':'CollegeOrUniversity',name:'Case Western Reserve University'}},
+      about:{'@id':person['@id']},
+      citation:papers.map(p => ({
+        '@type':'ScholarlyArticle', '@id':absolute(`/publications/${p.slug}/`),
+        name:p.title, datePublished:p.date, sameAs:publicationSource(p),
+        author:p.authors.map(name => name === config.name
+          ? {'@type':'Person','@id':person['@id'],name} : {'@type':'Person',name})
+      }))
+    };
+  }
   const topics = researchTopics[route];
   if (!topics) return {...page, about:person};
   // Keep the citations in sync with the paper links that readers can follow.
@@ -225,8 +238,9 @@ await page('/research/sequence-control/','Check Order in Partial Graph-State Dis
 await page('/research/graph-state-synthesis/','Resource-Constrained Graph-State Synthesis | Mingyuan Wang','Ongoing research on reachable error distributions in graph-state synthesis using noisy resource states and fusion operations, with task-aware optimization goals.',
   `${heading('Current research','Resource-constrained graph-state synthesis','Shaping the errors seen by downstream quantum protocols.')}${await content('graph-state-synthesis')}`);
 
-await page('/cv/','Academic CV & Contact | Mingyuan Wang','Contact information, research experience, publications, and selected talks of Mingyuan Wang, a Physics PhD candidate at UMass Amherst.',
-  renderCv(academic, papers, {esc, authors, paperStatus, publicationReference, config}));
+const cvStyle = await readFile(path.join(root,'content/cv.css'),'utf8');
+await page('/cv/','Academic CV & Contact | Mingyuan Wang','CV and contact information for Mingyuan Wang, Physics PhD candidate at UMass Amherst. Research on stabilizer codes and entanglement distillation, publications, and selected talks.',
+  renderCv(academic, papers, {esc, config, arxivLink, publicationSource}), `<style>\n${cvStyle}</style>\n`);
 
 await page('/404.html','Page Not Found | Mingyuan Wang','The requested page could not be found.',`${heading('404','Page not found','The page may have moved or the address may be incorrect.')}<div class="prose"><p><a href="/">Return to the homepage</a> or <a href="/publications/">browse publications</a>.</p></div>`);
 await writeFile(path.join(out,'.nojekyll'),'');

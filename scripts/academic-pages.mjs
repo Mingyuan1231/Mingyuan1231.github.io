@@ -1,63 +1,83 @@
-export function renderCv(academic, papers, { esc, authors, paperStatus, publicationReference, config }) {
-  const timeline = entries => entries.map(entry => `
-    <div class="cv-row">
-      <div class="date">${esc(entry.period)}</div>
-      <div><h3>${esc(entry.title)}</h3><p>${esc(entry.institution)}</p>
-      ${entry.details ? `<p class="muted">${esc(entry.details)}</p>` : ''}</div>
-    </div>`).join('');
-  const publicationEntries = entries => entries.map(p => `
-    <li><a href="/publications/${p.slug}/">${esc(p.title)}</a>
-      <p class="authors">${authors(p)}</p>
-      <p class="cv-publication-meta">${publicationReference(p, { linkPreprint: true })} · ${esc(paperStatus(p))}</p>
-    </li>`).join('');
+const monthFormatter = new Intl.DateTimeFormat('en-US', {
+  month: 'short', year: 'numeric', timeZone: 'UTC'
+});
+
+function monthLabel(date) {
+  const label = date.length === 4 ? date : monthFormatter.format(new Date(date + '-01T00:00:00Z'));
+  return `<time datetime="${date}">${label}</time>`;
+}
+
+// Modern arXiv identifiers start with the year and month of the original submission.
+// Journal publication dates belong to the source line, not to this chronology.
+function arxivMonth(paper) {
+  const match = /^(\d{2})(0[1-9]|1[0-2])\.\d{4,5}$/.exec(paper.arxiv);
+  if (!match) throw new Error(`Check first arXiv month for ${paper.slug}`);
+  return `20${match[1]}-${match[2]}`;
+}
+
+function publicationList(papers, {esc, arxivLink, publicationSource}) {
+  const articles = papers.filter(p => p.journal).length;
+  const preprints = papers.length - articles;
+  const stats = `${articles} journal article${articles === 1 ? '' : 's'} · ${preprints} preprint${preprints === 1 ? '' : 's'}`;
+  const sorted = papers.toSorted((a,b) => b.arxiv.localeCompare(a.arxiv, 'en', {numeric:true}));
+  const groups = Map.groupBy(sorted, arxivMonth);
+  function paperRow(p) {
+    const year = p.date.slice(0,4);
+    const source = p.journal
+      ? `<a href="${esc(publicationSource(p))}"><cite>${esc(p.journal)}</cite> <time datetime="${year}">(${year})</time></a>`
+      : arxivLink(p);
+    return `<li><a class="pub-title" href="/publications/${esc(p.slug)}/">${esc(p.title)}</a><span class="pub-source">${source}</span></li>`;
+  }
+  return `<section id="publications" aria-labelledby="h-publications">
+    <div class="pub-heading"><h2 id="h-publications">Publications</h2><p class="pub-stats">${stats}</p></div>
+    <div class="pub-month pub-headings"><span id="time-guide">First on arXiv</span><span>Title &amp; source</span></div>
+    ${Array.from(groups, ([month, entries]) => `<div class="pub-month">
+      <h3 id="pub-${month}" aria-describedby="time-guide">${monthLabel(month)}</h3>
+      <ol aria-labelledby="pub-${month}">${entries.map(paperRow).join('')}</ol>
+    </div>`).join('\n')}
+  </section>`;
+}
+
+export function renderCv(academic, papers, helpers) {
+  const {esc, config} = helpers;
+  const inline = text => esc(text)
+    .replace(/\[([^\]]+)\]\(((?:https:\/\/|\/)[^\s)]+)\)/g, '<a href="$2">$1</a>')
+    .replaceAll('\n', '<br>');
+
+  function record({id, period, title, url, institution, details, date, location}) {
+    const heading = url ? `<a href="${esc(url)}">${esc(title)}</a>` : esc(title);
+    return `<li class="record"${id ? ` id="${esc(id)}"` : ''}>
+      <div class="when">${date ? monthLabel(date) : esc(period)}</div>
+      <div class="record-body">
+        <h3>${heading}</h3>
+        <p class="org">${inline(institution)}${location ? `<span class="place">${esc(location)}</span>` : ''}</p>
+        ${details ? `<p class="description">${inline(details)}</p>` : ''}
+      </div>
+    </li>`;
+  }
+
   const sections = [
-    ['profile', 'Research profile'], ['education', 'Education'],
-    ['research-experience', 'Research experience'], ['publications', 'Publications'],
-    ['talks', 'Selected talks'], ['expertise', 'Technical expertise'],
-    ['service', 'Leadership & teaching'], ['earlier-research', 'Earlier research'],
+    ['education', 'Education', academic.education],
+    ['research-experience', 'Research experience', academic.experience],
+    ['publications', 'Publications'],
+    ['talks', 'Selected talks', academic.talks.map(({event, title, ...talk}) =>
+      ({...talk, title:event, institution:title}))],
+    ['service', 'Service & teaching', academic.service.map(item =>
+      item.profile ? {...item, url:config[item.profile]} : item)]
   ];
-  return `<div class="page-top cv-head">
-    <p class="eyebrow">${esc(config.name)}</p>
-    <h1>Curriculum vitae</h1>
-    <p class="lead">Department of Physics · University of Massachusetts Amherst</p>
-    <address id="contact" class="cv-contact" aria-label="Contact information">
-      <a href="mailto:${esc(config.email)}">${esc(config.email)}</a>
-      <span class="cv-profiles">
-        <a href="${esc(config.scholar)}" rel="me">Google Scholar</a>
-        <a href="${esc(config.orcid)}" rel="me">ORCID</a>
-      </span>
-    </address>
-  </div>
-  <div class="cv-layout">
-    <aside class="cv-index"><nav aria-label="Academic profile sections">
-      ${sections.map(([id,label]) => `<a href="#${id}">${label}</a>`).join('')}
-    </nav></aside>
-    <div class="cv-content">
-      <section id="profile"><h2>Research profile</h2><p>${esc(academic.profile)}</p></section>
-      <section id="education"><h2>Education</h2>${timeline(academic.education)}</section>
-      <section id="research-experience"><h2>Research experience</h2>
-        ${timeline([academic.currentRole])}
-        ${academic.projects.map(project => `<article class="cv-project">
-          <p class="project-status">${esc(project.status)}</p>
-          <h3>${project.url ? `<a href="${project.url}">${esc(project.title)}</a>` : esc(project.title)}</h3>
-          <ul>${project.points.map(point => `<li>${esc(point)}</li>`).join('')}</ul>
-        </article>`).join('')}
-      </section>
-      <section id="publications"><h2>Publications</h2>
-        <h3>Preprints</h3><ol class="cv-publications">${publicationEntries(papers.filter(p => p.status === 'Preprint'))}</ol>
-        <h3>Journal articles</h3><ol class="cv-publications">${publicationEntries(papers.filter(p => p.journal || p.acceptedBy))}</ol>
-      </section>
-      <section id="talks"><h2>Selected talks</h2>
-        ${academic.talks.map(talk => `<div class="cv-row"><div class="date">${esc(talk.date)}</div><div><h3>${esc(talk.title)}</h3><p>${talk.url ? `<a href="${talk.url}">${esc(talk.event)}</a>` : esc(talk.event)}<br>${esc(talk.location)}</p></div></div>`).join('')}
-      </section>
-      <section id="expertise"><h2>Technical expertise</h2>
-        <dl class="expertise-list">${academic.expertise.map(item => `<dt>${esc(item.title)}</dt><dd>${esc(item.details)}</dd>`).join('')}</dl>
-      </section>
-      <section id="service"><h2>Leadership & teaching</h2>
-        <h3>${esc(academic.service.title)}</h3><p>${esc(academic.service.organization)}</p>
-        ${timeline(academic.teaching)}
-      </section>
-      <section id="earlier-research"><h2>Earlier research experience</h2>${timeline(academic.earlierRoles)}</section>
+  return `<div class="rail">
+    <div class="cv-intro"><h1>Curriculum vitae</h1>
+      <address id="contact" aria-label="Contact Mingyuan Wang">
+        <a class="email" href="mailto:${esc(config.email)}">${esc(config.email)}</a>
+        <div class="identity"><a rel="me" href="${esc(config.scholar)}">Google Scholar</a><a rel="me" href="${esc(config.orcid)}">ORCID</a></div>
+      </address>
     </div>
+    <nav aria-label="CV sections" class="index">${sections.map(([id,label]) =>
+      `<a href="#${id}">${esc(label)}</a>`).join('')}</nav>
+  </div>
+  <div class="records">${sections.map(([id,label,entries]) => id === 'publications'
+    ? publicationList(papers, helpers)
+    : `<section id="${id}" aria-labelledby="h-${id}"><h2 id="h-${id}">${esc(label)}</h2>
+       <ol>${entries.map(record).join('\n')}</ol></section>`).join('\n')}
   </div>`;
 }
