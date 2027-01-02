@@ -114,6 +114,17 @@ assert.match(equivalence,/<h1>Local equivalence and CSS codes<\/h1>/);
 assert.equal(schemaOf(publications)['@type'],'CollectionPage');
 assert.doesNotMatch(publications + research,/class="(?:eyebrow|lead)"/);
 assert.ok(research.includes('QuantumClifford.jl'));
+const researchSchema = schemaOf(research);
+assert.equal(researchSchema.dateModified,config.lastModified['/research/']);
+const topicPaths = ['local-equivalence','entanglement-distillation','sequence-control','graph-state-synthesis'];
+assert.equal(researchSchema.hasPart.length,topicPaths.length);
+for (const slug of topicPaths) {
+  const route = `/research/${slug}/`;
+  const topic = schemaOf(await readFile(path.join(root,route,'index.html'),'utf8'));
+  const part = researchSchema.hasPart.find(p=>p.url === topic.url);
+  assert.ok(part && research.includes(`<h2><a href="${route}">${part.name}</a></h2>`),`Missing topic link: ${route}`);
+  assert.deepEqual(part.about,topic.about);
+}
 async function checkCitations(html, route) {
   const schema = schemaOf(html);
   const paths = new Set([...html.matchAll(/href="(\/publications\/[a-z0-9-]+\/)(?:#[^"]*)?"/g)].map(m=>m[1]));
@@ -182,8 +193,10 @@ for (const p of papers) {
     assert.ok(p.related.startsWith('/research/local-equivalence/'));
     assert.ok(equivalence.includes(`href="/publications/${p.slug}/"`));
     assert.ok(html.includes(`<p class="eyebrow">${p.tag}</p>`));
-    const section = research.split(`<article id="${p.slug}">`)[1]?.split('</article>')[0];
-    assert.ok(section?.includes(`href="${arxiv}">${p.tag} (arXiv:${p.arxiv})</a>`),`Incorrect source for ${p.slug}`);
+    const section = research.split('<article id="local-equivalence">')[1]?.split('</article>')[0];
+    assert.ok(section?.includes(`id="${p.slug}"`),`Missing research anchor for ${p.slug}`);
+    assert.ok(section.includes(`href="/publications/${p.slug}/"`),`Missing paper in local equivalence: ${p.slug}`);
+    assert.ok(researchSchema.citation.some(c=>c.name===p.title && c.sameAs===arxiv),`Incorrect source for ${p.slug}`);
     assert.deepEqual(p.implementations.map(repo=>repo.language),['Python','Julia']);
     assert.equal(new Set(p.implementations.map(repo=>repo.url)).size,2);
     const item = publications.split(`href="/publications/${p.slug}/">Details</a>`)[1].split('</div>')[0];

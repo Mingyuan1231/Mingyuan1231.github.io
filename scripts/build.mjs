@@ -32,7 +32,7 @@ const person = {
 };
 const routes = [];
 const researchTopics = {
-  '/research/': ['Stabilizer code equivalence', 'CSS codes', 'Multipartite entanglement distillation', 'Graph-state synthesis'],
+  '/research/': ['Quantum error correction', 'Local equivalence of stabilizer codes', 'CSS codes', 'Entanglement distillation', 'Stabilizer check order', 'Graph-state synthesis'],
   '/research/local-equivalence/': ['Stabilizer codes', 'CSS codes', 'Local Clifford equivalence', 'Local-unitary equivalence', 'Transversal logical gates'],
   '/research/entanglement-distillation/': ['Entanglement distillation', 'GHZ states', 'Graph states', 'Local complementation orbits'],
   '/research/sequence-control/': ['Partial graph-state distillation', 'Entanglement distillation', 'Stabilizer check order', 'PairMoment'],
@@ -75,6 +75,11 @@ function webPageSchema(route, title, description, body) {
   }
   const topics = researchTopics[route];
   if (!topics) return {...page, about:person};
+  if (route === '/research/') {
+    page.dateModified = config.lastModified[route];
+    page.hasPart = Array.from(body.matchAll(/<h2><a href="(\/research\/[a-z-]+\/)">([^<]+)<\/a><\/h2>/g),
+      ([,path,name]) => ({'@type':'WebPage', url:absolute(path), name, about:subjects(researchTopics[path])}));
+  }
   return {...page, author:person, about:subjects(topics), citation:linkedPapers(body)};
 }
 
@@ -238,7 +243,8 @@ for (const p of papers) {
   await writeFile(path.join(out,route.slice(1),'citation.bib'),bib(p));
 }
 
-await page('/research/','Research | Mingyuan Wang','Mingyuan Wang studies local equivalence of stabilizer codes, conversion to CSS form, and multipartite entanglement distillation for quantum networks.',
+await page('/research/','Quantum Codes and Entanglement Distillation | Mingyuan Wang',
+  'Mingyuan Wang studies local equivalence of stabilizer codes, conversion to CSS form, entanglement distillation of GHZ and graph states, and graph-state synthesis.',
   `${heading('Research')}${await content('research')}`);
 
 await page('/research/local-equivalence/','Local Equivalence and CSS Codes | Mingyuan Wang','Mingyuan Wang explains when single-qubit gates can convert a stabilizer code to CSS form and how switching codes can implement a logical gate.',

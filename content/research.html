@@ -1,58 +1,55 @@
 <div class="prose research-prose">
-  <p>In quantum error correction, I study when single-qubit gates can convert a stabilizer code to <a href="/research/local-equivalence/">Calderbank–Shor–Steane (CSS) form</a> and which logical gates we can implement by switching codes. In quantum networks, I design circuits that distill multipartite entanglement when gates, measurements, and auxiliary states are noisy.</p>
+  <p>I study quantum error correction and entanglement distribution in quantum networks. In both settings, a change of local basis can let us reuse a protocol designed for a different code or state. I look for these changes of basis and study how the choice of circuit affects which errors we can detect.</p>
 
   <div class="topic-list">
-    <article id="lu-to-css">
-      <p class="project-status">Preprint · <a href="https://arxiv.org/abs/2612.11944">LU to CSS (arXiv:2612.11944)</a></p>
-      <h2><a href="/publications/lu-to-css/">Local-unitary equivalence and CSS representatives of stabilizer codes</a></h2>
-      <p>A local-unitary (LU) orbit can contain stabilizer states from exponentially many local Clifford (LC) classes. I proved that all CSS codes in the same LU orbit on fixed, labeled qubits belong to a single LC class.</p>
-      <p>Reaching that class from a given stabilizer code can still require non-Clifford gates. My LU-to-CSS algorithm decides whether a CSS representative exists and, when it does, constructs its signed checks and the single-qubit gates for the conversion. A second algorithm decides LU equivalence between any two given stabilizer codes and constructs the exact gates for equivalent pairs. Both use minimal stabilizer supports and run in deterministic polynomial time for any number of logical qubits.</p>
-      <p>The input and output codes alone do not determine the logical operation. I showed how the phases of a transversal diagonal layer on a CSS code determine whether the output is a stabilizer code and, if so, which logical gate the layer implements. In my distance-three examples, a single transversal T layer maps a CSS code outside its local Clifford class. The switch implements a logical T† and turns an encoded |+⟩ into a magic state.</p>
+    <article id="local-equivalence">
+      <h2><a href="/research/local-equivalence/">Local equivalence of quantum codes</a></h2>
+      <p>Rotating each physical qubit independently preserves the distance of a quantum code and every erasure pattern it can correct. The same rotations can obscure the separation of bit and phase checks that makes Calderbank–Shor–Steane (CSS) codes so useful for decoding.</p>
+      <p id="lc-to-css">Stefan Krastanov and I developed a polynomial-time <a href="/publications/lc-to-css/">LC-to-CSS algorithm</a> that finds a local Clifford (LC) basis with separate X and Z checks whenever one exists. We can then reuse a CSS decoder. For graph states, the same algorithm decides whether local complementation can turn a given graph into a bipartite graph and constructs one when it can.</p>
+      <p id="lu-to-css">Some stabilizer codes require non-Clifford gates to reach CSS form. A local-unitary (LU) orbit can contain exponentially many LC classes. I proved that on fixed, labeled qubits, at most one of these classes contains CSS codes.</p>
+      <p>I developed <a href="/publications/lu-to-css/">two polynomial-time algorithms</a> for arbitrary stabilizer codes. One decides LU equivalence between two given codes. The other starts from a single code and finds a CSS representative in its LU orbit or determines that none exists. Both construct the single-qubit gates whenever a conversion is possible.</p>
+      <p>What happens to the encoded information when we switch codes? In my distance-three constructions, a transversal T layer takes a CSS code to a stabilizer code outside every LC class containing a CSS code. The switch implements a logical T†, so applying it to an encoded |+⟩ prepares a magic state in the new code.</p>
     </article>
-    <article id="lc-to-css">
-      <p class="project-status">Preprint · <a href="https://arxiv.org/abs/2610.28737">LC to CSS (arXiv:2610.28737)</a></p>
-      <h2><a href="/publications/lc-to-css/">Local Clifford equivalence to CSS codes</a></h2>
-      <p>In the LC-to-CSS problem, we are given a stabilizer code and must find a basis in which its checks separate into pure X and pure Z checks. Stefan Krastanov and I developed a deterministic polynomial-time algorithm that decides whether such a local Clifford basis exists and constructs the gates and checks when it does. The conversion preserves the code parameters and the sparsity of quantum low-density parity-check (qLDPC) codes.</p>
-      <p>The input is a set of stabilizer generators, which may be redundant. A single choice of Pauli axes on each qubit must work across all checks. We reduced this search to affine equations over the binary field. For graph states, the same method finds a bipartite graph in the local-complementation orbit whenever one exists.</p>
-    </article>
+
     <article id="representations">
-      <p class="project-status">Entanglement distillation</p>
-      <h2><a href="/research/entanglement-distillation/">Compact representations for multipartite entanglement</a></h2>
-      <p>In our work on <a href="/publications/ghz-preserving-gates/">GHZ state distillation</a>, we characterized the local Clifford operations that preserve the Greenberger–Horne–Zeilinger (GHZ) basis. Each gate acts on the binary error labels by an affine transformation. Updating a label takes constant time, which lets us search for circuits tailored to gate and measurement noise.</p>
-      <p>We extended this approach to <a href="/publications/graph-state-purification/">graph-state purification across local complementation (LC) orbits</a>. Bipartiteness and leaf structure determine which factorized graph-preserving gates we can use. We can design a circuit for one graph and adapt it to every graph state in its LC orbit by changing local bases.</p>
+      <h2><a href="/research/entanglement-distillation/">Entanglement distillation of GHZ and graph states</a></h2>
+      <p>Coupling a noisy entangled state to another copy can reveal an error in the state we want to keep. The coupling gate can also introduce a new error. The balance depends on how noisy the gates and measurements are.</p>
+      <p>For <a href="/publications/ghz-preserving-gates/">GHZ state distillation</a>, we represented each GHZ-preserving gate by its action on binary error labels. Each update takes constant time. We used this speedup to find circuits that, in simulations, achieved higher fidelity than recurrent pumping with the same number of input states and at least the same success probability.</p>
+      <p>In <a href="/publications/graph-state-purification/">graph-state purification</a>, we can choose which graph in a local Clifford orbit to use for circuit design. Moving within the orbit can change the number of leaves and even whether the graph is bipartite. These features determine which factorized graph-preserving gates we can use. We can then adapt the circuit to every graph state in the orbit.</p>
     </article>
+
     <article id="sequence-control">
-      <p class="project-status">Preprint · entanglement distillation</p>
       <h2><a href="/research/sequence-control/">Check order in partial graph-state distillation</a></h2>
-      <p>When a second copy of a large graph state is hard to prepare, small auxiliary states let us check one stabilizer at a time. I showed that even though the stabilizers commute, the order of the checks can determine whether the target gains or loses fidelity.</p>
-      <p>I developed PairMoment to track how passing one check changes the error probabilities at other vertices. The resulting sequences achieved near-optimal fidelity in exhaustive comparisons.</p>
-      <a href="/publications/sequence-dependence/">Partial distillation paper and PairMoment code →</a>
+      <p>When a second copy of a large graph state is hard to distribute, small auxiliary states let us check one stabilizer generator at a time. The generators commute, yet <a href="/publications/sequence-dependence/">reordering the checks</a> can turn a fidelity loss into a gain. An auxiliary state can introduce an error after the last check that could have detected it.</p>
+      <p>Finding a good order is difficult for two reasons. On an <em>n</em>-qubit graph state, checking each generator once gives <em>n</em>! possible sequences. Tracking the full graph-basis distribution along even one sequence requires storing 2<sup><em>n</em></sup> probabilities.</p>
+      <p>One way to limit the search is to choose the next check greedily. I showed that even with the exact state, choosing the check with the highest immediate fidelity can rule out every sequence that would improve the target. The current fidelity alone cannot tell us which errors the remaining checks can detect.</p>
+      <p>I developed PairMoment to estimate how passing one check changes the error probabilities at other vertices. By tracking pairwise correlations between stabilizer signs, I can do this with O(<em>n</em>²) storage per candidate state. With this reduced model, I use beam search to follow several competing sequences at once. In exhaustive comparisons, the selected sequences achieved near-optimal output fidelity.</p>
     </article>
+
     <article id="synthesis">
-      <p class="project-status">Ongoing research</p>
       <h2><a href="/research/graph-state-synthesis/">Resource-constrained graph-state synthesis</a></h2>
-      <p>Different construction plans can produce the same ideal graph state while leaving different error distributions. I am studying which distributions are reachable from a restricted library of noisy resource states and fusion operations.</p>
-      <p>To choose between fusion plans, I study how the errors they leave on the graph state affect the delivery of entanglement in a network or the outcome of a syndrome measurement.</p>
+      <p>In distillation, I ask which errors the remaining checks can detect. I am now studying how much control we have over those errors when we first assemble the graph state.</p>
+      <p>Two ways of fusing smaller resource states can yield the same fidelity with the target graph state but leave different pairs of qubits prone to simultaneous errors. I want to know which error distributions we can produce with a given set of resources and which of them are least likely to disrupt a subsequent syndrome measurement.</p>
     </article>
   </div>
 
   <section id="future-directions">
     <h2>Future directions</h2>
-    <h3 id="distributed-resources">Resource design for quantum networks and error correction</h3>
-    <p>When entanglement generation is probabilistic, a network may have to store an entangled pair on one link while waiting for another link to succeed. I want to understand how to schedule these attempts to deliver logical entanglement when links differ in quality and quantum memory is limited. For error correction, I plan to compare ancillary states by how their errors affect syndrome measurements and how often they lead to logical errors.</p>
-    <h3 id="qec-co-design">Hardware-aware syndrome extraction</h3>
-    <p>A minimum-edge graph can still be costly to prepare if its edges join qubits that cannot interact directly. I plan to search its local Clifford orbit for ways to measure the same stabilizer checks with less routing. I will compare two-qubit gate counts, circuit depth, routing costs, and exposure to correlated faults. Simulations under circuit-level noise will let me test whether these choices reduce logical error rates in repeated syndrome extraction and modular fault-tolerant protocols.</p>
+    <h3 id="distributed-resources">Distributing logical entanglement</h3>
+    <p>When one link succeeds before the others, the entangled pair on that link accumulates memory errors while it waits. I plan to study how to schedule entanglement generation across links of different quality when each node has limited quantum memory.</p>
+    <h3 id="qec-co-design">Syndrome extraction on a fixed hardware layout</h3>
+    <p>A graph with fewer edges can still require more gates to prepare if its edges join qubits that cannot interact directly. I plan to search the local Clifford orbit of an ancillary graph state for circuits that require less routing, then test whether they reduce logical errors over repeated rounds of syndrome extraction.</p>
   </section>
 
   <section id="methods">
-    <h2>Methods & software</h2>
+    <h2>Methods &amp; software</h2>
     <ul>
-      <li><a href="https://github.com/Mingyuan1231/GraphStatePartialDistillation">GraphStatePartialDistillation</a> implements PairMoment in Julia to select the order of stabilizer checks in partial graph-state distillation.</li>
-      <li><a href="https://github.com/Mingyuan1231/LUtoCSS">LUtoCSS (Python)</a> and <a href="https://github.com/Mingyuan1231/LUEquivalence.jl">LUEquivalence.jl (Julia)</a> implement my <a href="/publications/lu-to-css/">algorithms for LU equivalence and LU-to-CSS conversion</a>.</li>
-      <li><a href="https://github.com/Mingyuan1231/LCtoCSS">LCtoCSS (Python)</a> and <a href="https://github.com/Mingyuan1231/LCtoCSS.jl">LCToCSS.jl (Julia)</a> implement the <a href="/publications/lc-to-css/">LC-to-CSS algorithm</a> I developed with Stefan Krastanov. Both LCToCSS.jl and LUEquivalence.jl accept QuantumClifford.jl stabilizers directly.</li>
-      <li><a href="https://github.com/Mingyuan1231/GHZ_Preserving">GHZPreserving.jl</a> simulates and optimizes GHZ-preserving circuits.</li>
-      <li><a href="https://github.com/Mingyuan1231/GraphPreserving">GraphPreserving</a> is a Julia package for representing and simulating graph-preserving Clifford operations.</li>
-      <li><a href="https://github.com/qojulia/QuantumOptics.jl">QuantumOptics.jl</a> includes Gaussian quantum-optics tools for beam splitters, squeezing, loss channels, and covariance-matrix transformations.</li>
+      <li><a href="https://github.com/Mingyuan1231/LCtoCSS">LCtoCSS (Python)</a> and <a href="https://github.com/Mingyuan1231/LCtoCSS.jl">LCToCSS.jl (Julia)</a> find a local Clifford conversion to CSS form and return the gates and checks.</li>
+      <li><a href="https://github.com/Mingyuan1231/LUtoCSS">LUtoCSS (Python)</a> and <a href="https://github.com/Mingyuan1231/LUEquivalence.jl">LUEquivalence.jl (Julia)</a> implement LU equivalence and LU-to-CSS conversion. Both LCToCSS.jl and LUEquivalence.jl accept QuantumClifford.jl stabilizers directly.</li>
+      <li><a href="https://github.com/Mingyuan1231/GHZ_Preserving">GHZPreserving.jl</a> simulates GHZ-preserving gates and optimizes distillation circuits.</li>
+      <li><a href="https://github.com/Mingyuan1231/GraphPreserving">GraphPreserving</a> represents and simulates graph-preserving Clifford operations in Julia.</li>
+      <li><a href="https://github.com/Mingyuan1231/GraphStatePartialDistillation">GraphStatePartialDistillation</a> contains my Julia implementation of PairMoment, the selected sequences and Python scripts for reproducing the numerical results.</li>
+      <li><a href="https://github.com/qojulia/QuantumOptics.jl">QuantumOptics.jl</a> includes Gaussian quantum optics tools for beam splitters, squeezing, loss channels and covariance matrices.</li>
     </ul>
   </section>
 </div>
