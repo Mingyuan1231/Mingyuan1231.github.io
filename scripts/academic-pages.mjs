@@ -1,10 +1,22 @@
 const monthFormatter = new Intl.DateTimeFormat('en-US', {
-  month: 'short', year: 'numeric', timeZone: 'UTC'
+  month: 'short', timeZone: 'UTC'
 });
 
 function monthLabel(date) {
-  const label = date.length === 4 ? date : monthFormatter.format(new Date(date + '-01T00:00:00Z'));
+  if (date.length === 4) return `<time datetime="${date}" aria-label="${date}, month unspecified">—</time>`;
+  const label = monthFormatter.format(new Date(date + '-01T00:00:00Z'));
   return `<time datetime="${date}">${label}</time>`;
+}
+
+function byYear(entries, dateOf, prefix, renderEntries) {
+  const groups = Map.groupBy(entries, entry => dateOf(entry).slice(0,4));
+  return Array.from(groups, ([year, items]) => {
+    const id = `${prefix}-year-${year}`;
+    return `<div class="year-group">
+      <h3 id="${id}"><time datetime="${year}">${year}</time></h3>
+      <div>${renderEntries(items, id)}</div>
+    </div>`;
+  }).join('\n');
 }
 
 // Modern arXiv identifiers start with the year and month of the original submission.
@@ -20,7 +32,6 @@ function publicationList(papers, {esc, arxivLink, publicationSource}) {
   const preprints = papers.length - articles;
   const stats = `${articles} journal article${articles === 1 ? '' : 's'} · ${preprints} preprint${preprints === 1 ? '' : 's'}`;
   const sorted = papers.toSorted((a,b) => b.arxiv.localeCompare(a.arxiv, 'en', {numeric:true}));
-  const groups = Map.groupBy(sorted, arxivMonth);
   function paperRow(p) {
     const year = p.date.slice(0,4);
     const source = p.journal
@@ -30,11 +41,12 @@ function publicationList(papers, {esc, arxivLink, publicationSource}) {
   }
   return `<section id="publications" aria-labelledby="h-publications">
     <div class="pub-heading"><h2 id="h-publications">Publications</h2><p class="pub-stats">${stats}</p></div>
-    <div class="pub-month pub-headings"><span id="time-guide">First on arXiv</span><span>Title &amp; source</span></div>
-    ${Array.from(groups, ([month, entries]) => `<div class="pub-month">
-      <h3 id="pub-${month}" aria-describedby="time-guide">${monthLabel(month)}</h3>
-      <ol aria-labelledby="pub-${month}">${entries.map(paperRow).join('')}</ol>
-    </div>`).join('\n')}
+    <div class="pub-headings"><span id="time-guide">First on arXiv</span><span>Title &amp; source</span></div>
+    ${byYear(sorted, arxivMonth, 'pub', (items, yearId) =>
+      Array.from(Map.groupBy(items, arxivMonth), ([month, entries]) => `<div class="pub-month">
+        <h4 id="pub-${month}" aria-describedby="time-guide">${monthLabel(month)}</h4>
+        <ol aria-labelledby="${yearId} pub-${month}">${entries.map(paperRow).join('')}</ol>
+      </div>`).join('\n'))}
   </section>`;
 }
 
@@ -46,10 +58,11 @@ export function renderCv(academic, papers, helpers) {
 
   function record({id, period, title, url, institution, details, date, location}) {
     const heading = url ? `<a href="${esc(url)}">${esc(title)}</a>` : esc(title);
+    const tag = date ? 'h4' : 'h3';
     return `<li class="record"${id ? ` id="${esc(id)}"` : ''}>
       <div class="when">${date ? monthLabel(date) : esc(period)}</div>
       <div class="record-body">
-        <h3>${heading}</h3>
+        <${tag}>${heading}</${tag}>
         <p class="org">${inline(institution)}${location ? `<span class="place">${esc(location)}</span>` : ''}</p>
         ${details ? `<p class="description">${inline(details)}</p>` : ''}
       </div>
@@ -78,6 +91,10 @@ export function renderCv(academic, papers, helpers) {
   <div class="records">${sections.map(([id,label,entries]) => id === 'publications'
     ? publicationList(papers, helpers)
     : `<section id="${id}" aria-labelledby="h-${id}"><h2 id="h-${id}">${esc(label)}</h2>
-       <ol>${entries.map(record).join('\n')}</ol></section>`).join('\n')}
+       ${id === 'talks'
+         ? byYear(entries, item => item.date, 'talk', (items, yearId) =>
+           `<ol aria-labelledby="${yearId}">${items.map(record).join('\n')}</ol>`)
+         : `<ol>${entries.map(record).join('\n')}</ol>`}
+     </section>`).join('\n')}
   </div>`;
 }
