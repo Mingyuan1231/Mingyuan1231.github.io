@@ -27,13 +27,15 @@ const person = {
   image:absolute('/assets/mingyuan-wang-portrait.png'),
   affiliation:{'@type':'CollegeOrUniversity',name:'University of Massachusetts Amherst',url:'https://www.umass.edu/',department:{'@type':'Organization',name:'Department of Physics',url:'https://www.umass.edu/physics/'}},
   sameAs:[config.github,config.scholar,config.orcid,config.umassProfile,config.cqnProfile,config.linkedin,config.wikidata],
-  memberOf:[{'@type':'Organization',name:'Krastanov Lab',url:'https://lab.krastanov.org/'},{'@type':'Organization',name:'Center for Quantum Networks (NSF ERC)',url:config.cqn}], knowsAbout:['Entanglement distillation','Quantum error correction','Stabilizer codes','Graph states','Graph-state purification','Quantum networks','Distributed quantum computing','Fault-tolerant quantum computing','Stabilizer formalism','Clifford circuits','Combinatorial optimization'],
+  memberOf:[{'@type':'Organization',name:'Krastanov Lab',url:'https://lab.krastanov.org/'},{'@type':'Organization',name:'Center for Quantum Networks (NSF ERC)',url:config.cqn}],
+  knowsAbout:['Quantum error correction','Stabilizer codes','CSS codes','Local Clifford equivalence','Local-unitary equivalence','Entanglement distillation','GHZ states','Graph states','Graph-state purification','Quantum networks','Distributed quantum computing','Fault-tolerant quantum computing','Stabilizer formalism','Clifford circuits','Combinatorial optimization'],
 };
 const routes = [];
 const researchTopics = {
   '/research/': ['Stabilizer code equivalence', 'CSS codes', 'Multipartite entanglement distillation', 'Graph-state synthesis'],
+  '/research/local-equivalence/': ['Stabilizer codes', 'CSS codes', 'Local Clifford equivalence', 'Local-unitary equivalence', 'Transversal logical gates'],
   '/research/entanglement-distillation/': ['Entanglement distillation', 'GHZ states', 'Graph states', 'Local complementation orbits'],
-  '/research/sequence-control/': ['Partial graph-state distillation', 'Stabilizer check order', 'PairMoment'],
+  '/research/sequence-control/': ['Partial graph-state distillation', 'Entanglement distillation', 'Stabilizer check order', 'PairMoment'],
   '/research/graph-state-synthesis/': ['Graph-state synthesis', 'Fusion operations', 'Quantum networks'],
 };
 
@@ -181,8 +183,8 @@ await cp(path.join(root,'public'),out,{recursive:true});
 await cp(path.join(root,'public/assets/style.css'),path.join(out,stylesheet.slice(1)));
 
 await page('/', 'Mingyuan Wang | Quantum Information · UMass Amherst',
-  'Mingyuan Wang (王明元), Physics PhD candidate at UMass Amherst, studies stabilizer codes, quantum error correction and entanglement distillation of GHZ and graph states.',
-  `<section class="hero"><div class="hero-heading"><p class="eyebrow">Quantum information</p><h1>Mingyuan Wang <span class="chinese" lang="zh">王明元</span></h1><p class="position">Physics PhD candidate · UMass Amherst</p></div><aside class="portrait-panel"><img class="portrait" src="/assets/mingyuan-wang-portrait.png" alt="Mingyuan Wang" width="248" height="302"></aside><div class="hero-body"><div class="about-introduction"><p class="intro">I am a Physics PhD candidate in the <a href="${config.umassProfile}">Department of Physics</a> at the <strong>University of Massachusetts Amherst</strong>, working with <a href="https://lab.krastanov.org/">Stefan Krastanov</a> in the <a href="${config.cqn}">Center for Quantum Networks</a> (NSF ERC). I study <strong>multipartite entanglement and quantum error correction</strong>.</p><p>I use the stabilizer formalism, graph theory, and optimization to design circuits that prepare and purify entangled states with noisy gates and limited resources.</p><p>With Stefan Krastanov, I developed the first polynomial-time algorithm for deciding whether <a href="/publications/lc-to-css/">local Clifford (LC) gates</a> can convert a stabilizer code to Calderbank–Shor–Steane (CSS) form. Allowing arbitrary single-qubit gates makes more conversions possible. In my work on <a href="/publications/lu-to-css/">local-unitary (LU) equivalence</a>, I proved that all CSS codes reachable from a given stabilizer code still belong to one LC class. I also showed how switching between codes can implement a logical gate.</p><p>With collaborators, I developed a constant-time update rule for <a href="/publications/ghz-preserving-gates/">GHZ-preserving gates</a> and used it to optimize <a href="/research/entanglement-distillation/">entanglement distillation</a> circuits. We extended this approach to <a href="/publications/graph-state-purification/">graph-state purification across local Clifford orbits</a>. I develop Julia software to simulate these protocols and explore circuit designs.</p><p>In <a href="/publications/sequence-dependence/">partial graph-state distillation</a>, I showed that changing the order of the same stabilizer checks can turn a loss of fidelity into a gain. I am now studying how the choice of fusion operations changes the errors on a graph state. For distributed fault-tolerant quantum computing, I want to design the resource state and the syndrome-extraction circuit together, taking into account which qubits can interact directly.</p><p>I also serve as <a href="${config.cqnProfile}">Engineering Workforce Development Liaison</a> on the CQN <a href="https://cqn-erc.arizona.edu/community/students">Student and Postdoc Leadership Council</a>.</p></div></div></section>`);
+  'Mingyuan Wang (王明元) studies quantum error correction, local equivalence of stabilizer codes, CSS conversion and entanglement distillation of GHZ and graph states.',
+  `<section class="hero"><div class="hero-heading"><p class="eyebrow">Quantum information</p><h1>Mingyuan Wang <span class="chinese" lang="zh">王明元</span></h1><p class="position">Physics PhD candidate · UMass Amherst</p></div><aside class="portrait-panel"><img class="portrait" src="/assets/mingyuan-wang-portrait.png" alt="Mingyuan Wang" width="248" height="302"></aside><div class="hero-body"><div class="about-introduction"><p class="intro">I am a Physics PhD candidate in the <a href="${config.umassProfile}">Department of Physics</a> at the <strong>University of Massachusetts Amherst</strong>, working with <a href="https://lab.krastanov.org/">Stefan Krastanov</a> in the <a href="${config.cqn}">Center for Quantum Networks</a> (NSF ERC). I study <strong>multipartite entanglement and quantum error correction</strong>.</p><p>I use the stabilizer formalism, graph theory, and optimization to design circuits that prepare and purify entangled states with noisy gates and limited resources.</p><p>With Stefan Krastanov, I developed the first polynomial-time algorithm for deciding whether <a href="/publications/lc-to-css/">local Clifford (LC) gates</a> can convert a stabilizer code to Calderbank–Shor–Steane (CSS) form. Allowing arbitrary single-qubit gates makes more conversions possible. In my work on <a href="/publications/lu-to-css/">local-unitary (LU) equivalence</a>, I proved that all CSS codes reachable from a given stabilizer code still belong to one LC class. I also showed how <a href="/research/local-equivalence/#logical-gates">switching between codes</a> can implement a logical gate.</p><p>With collaborators, I developed a constant-time update rule for <a href="/publications/ghz-preserving-gates/">GHZ-preserving gates</a> and used it to optimize <a href="/research/entanglement-distillation/">entanglement distillation</a> circuits. We extended this approach to <a href="/publications/graph-state-purification/">graph-state purification across local Clifford orbits</a>. I develop Julia software to simulate these protocols and explore circuit designs.</p><p>In <a href="/publications/sequence-dependence/">partial graph-state distillation</a>, I showed that changing the order of the same stabilizer checks can turn a loss of fidelity into a gain. I am now studying how the choice of fusion operations changes the errors on a graph state. For distributed fault-tolerant quantum computing, I want to design the resource state and the syndrome-extraction circuit together, taking into account which qubits can interact directly.</p><p>I also serve as <a href="${config.cqnProfile}">Engineering Workforce Development Liaison</a> on the CQN <a href="https://cqn-erc.arizona.edu/community/students">Student and Postdoc Leadership Council</a>.</p></div></div></section>`);
 
 await page('/publications/','Publications | Mingyuan Wang','Papers and code by Mingyuan Wang on stabilizer codes, CSS conversion, and GHZ and graph-state distillation, with earlier work in materials physics and astronomy.',
   `${heading('Publications')}
@@ -199,6 +201,9 @@ for (const p of papers) {
   const paperLink = paperUrl(p);
   const citationDoi = p.useArxivLink ? esc(p.doi) : `<a href="${paperLink}">${esc(p.doi)}</a>`;
   const publicationSchema = p.topics?.length ? {about:subjects(p.topics)} : {};
+  const example = renderExample(p.example);
+  const citations = linkedPapers(example);
+  if (citations.length) publicationSchema.citation = citations;
   if (p.implementations) {
     publicationSchema.subjectOf = p.implementations.map(({name, language, url}) => ({
       '@type': 'SoftwareSourceCode', '@id': url, name, url,
@@ -224,7 +229,7 @@ for (const p of papers) {
     </div>
     <article class="prose">
       ${abstract}
-      ${renderExample(p.example)}
+      ${example}
       <h2 id="cite">Cite this work</h2>
       <p>${esc(p.authors.join(', '))}. <em>${esc(p.title)}</em>. ${publicationReference(p)}. ${citationDoi}.</p>
       ${p.related ? `<p><a href="${esc(p.related)}">${esc(p.relatedLabel)}</a></p>` : ''}
@@ -235,6 +240,9 @@ for (const p of papers) {
 
 await page('/research/','Research | Mingyuan Wang','Mingyuan Wang studies local equivalence of stabilizer codes, conversion to CSS form, and multipartite entanglement distillation for quantum networks.',
   `${heading('Research')}${await content('research')}`);
+
+await page('/research/local-equivalence/','Local Equivalence and CSS Codes | Mingyuan Wang','Mingyuan Wang explains when single-qubit gates can convert a stabilizer code to CSS form and how switching codes can implement a logical gate.',
+  `${heading('Local equivalence and CSS codes','When do we need non-Clifford gates to reach CSS form?')}${await content('local-equivalence')}`);
 
 await page('/research/entanglement-distillation/','Entanglement Distillation: GHZ & Graph States | Mingyuan Wang','Mingyuan Wang studies entanglement distillation of GHZ and graph states. One purification circuit can be adapted to every graph state in a local Clifford orbit.',
   `${heading('Entanglement distillation','How can we purify GHZ and graph states with noisy gates and limited memory?')}${await content('entanglement-distillation')}`);

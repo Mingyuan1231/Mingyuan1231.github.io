@@ -108,13 +108,17 @@ for (const [section, dates] of [[cvPapers, cvGroups.map(m=>m[1])], [cvTalks, tal
 }
 const publications = await readFile(path.join(root,'publications','index.html'),'utf8');
 const research = await readFile(path.join(root,'research','index.html'),'utf8');
+const equivalence = await readFile(path.join(root,'research','local-equivalence','index.html'),'utf8');
+for (const html of [home,research]) assert.match(html,/href="\/research\/local-equivalence\/(?:#[^"]+)?"/);
+assert.match(equivalence,/<h1>Local equivalence and CSS codes<\/h1>/);
 assert.equal(schemaOf(publications)['@type'],'CollectionPage');
 assert.doesNotMatch(publications + research,/class="(?:eyebrow|lead)"/);
 assert.ok(research.includes('QuantumClifford.jl'));
 async function checkCitations(html, route) {
   const schema = schemaOf(html);
   const paths = new Set([...html.matchAll(/href="(\/publications\/[a-z0-9-]+\/)(?:#[^"]*)?"/g)].map(m=>m[1]));
-  assert.ok(paths.size && schema.citation.length === paths.size, `Mismatched citations in ${route}`);
+  if (schema['@type'] !== 'ScholarlyArticle') assert.ok(paths.size, `No papers linked in ${route}`);
+  assert.equal(schema.citation?.length ?? 0,paths.size,`Mismatched citations in ${route}`);
   for (const ref of paths) {
     const article = schemaOf(await readFile(path.join(root,ref,'index.html'),'utf8'));
     const cited = schema.citation.find(c => c.name === article.name);
@@ -159,7 +163,9 @@ for (const p of papers) {
   assert.ok(citation.includes(p.authors.join(' and ')));
   const schema = schemaOf(html);
   const arxiv = `https://arxiv.org/abs/${p.arxiv}`;
-  if (p.topics) assert.deepEqual(schema.about,p.topics.map(name=>({'@type':'Thing',name})));
+  assert.ok(p.topics?.length && new Set(p.topics).size === p.topics.length, `Missing or duplicate topics for ${p.slug}`);
+  assert.deepEqual(schema.about,p.topics.map(name=>({'@type':'Thing',name})));
+  await checkCitations(html,p.slug);
   if (p.journal) {
     const year = p.date.slice(0,4);
     const row = cvPapers.split(`href="/publications/${p.slug}/"`)[1].split('</li>')[0];
@@ -173,6 +179,8 @@ for (const p of papers) {
     }
   }
   if (p.slug === 'lu-to-css' || p.slug === 'lc-to-css') {
+    assert.ok(p.related.startsWith('/research/local-equivalence/'));
+    assert.ok(equivalence.includes(`href="/publications/${p.slug}/"`));
     assert.ok(html.includes(`<p class="eyebrow">${p.tag}</p>`));
     const section = research.split(`<article id="${p.slug}">`)[1]?.split('</article>')[0];
     assert.ok(section?.includes(`href="${arxiv}">${p.tag} (arXiv:${p.arxiv})</a>`),`Incorrect source for ${p.slug}`);
@@ -182,6 +190,7 @@ for (const p of papers) {
     const codeLinks = [...item.matchAll(/<a href="(https:\/\/github\.com\/[^"]+)"[^>]*>([^<]+)<\/a>/g)];
     assert.deepEqual(codeLinks.map(([,href,label])=>[href,label]),p.implementations.map(r=>[r.url,r.language]));
     for (const {name, language, url} of p.implementations) {
+      assert.ok(equivalence.includes(`href="${url}">${name}</a>`),`Missing implementation on the topic page: ${name}`);
       const label = `${name} (${language})`;
       for (const page of [html,research]) {
         assert.ok(page.includes(`href="${url}">${label}</a>`),`Incorrect repository link for ${name}`);

@@ -1,0 +1,22 @@
+<article class="prose">
+  <p>In a Calderbank–Shor–Steane (CSS) code, we can diagnose bit and phase errors separately. The stabilizer generators we are given may hide this structure. Even if every generator mixes X and Z, products of those generators may give us all the pure X and pure Z checks we need.</p>
+
+  <h2 id="lc-to-css">Choosing local Pauli axes</h2>
+  <p>Local Clifford (LC) gates let us permute the Pauli axes independently on each qubit. The choice on one qubit has to work for every check that acts on it. Stefan Krastanov and I developed a polynomial-time <a href="/publications/lc-to-css/">LC-to-CSS algorithm</a> that finds a consistent choice of axes and constructs the CSS checks, or determines that no such choice exists.</p>
+
+  <h2 id="lu-to-css">CSS codes in a local-unitary orbit</h2>
+  <p>Allowing arbitrary single-qubit gates can bring a stabilizer code to CSS form even when every choice of Pauli axes fails. A single local-unitary (LU) orbit can contain exponentially many LC classes. I proved that on fixed, labeled qubits, at most one of these classes contains CSS codes.</p>
+
+  <p>Once we find one CSS code, local Clifford gates suffice to reach all the others in the orbit. To find the first one, my <a href="/publications/lu-to-css/">LU-to-CSS algorithm</a> uses minimal stabilizer supports to reduce the search to binary affine equations.</p>
+  <p>When both stabilizer codes are given, a second algorithm decides whether they are LU-equivalent. Both algorithms run in polynomial time and construct the single-qubit gates whenever a conversion exists.</p>
+
+  <h2 id="logical-gates">Logical gates from switching codes</h2>
+  <p>We can also start with a CSS code and specify the physical gates. For a transversal diagonal gate, I showed how to use its phases to decide whether the output is a stabilizer code and, if so, to determine the logical gate between the two encodings.</p>
+  <p>In my distance-three examples, applying T to every physical qubit takes a CSS code to a stabilizer code whose LC class contains no CSS code. The switch implements a logical T†. Starting with an encoded |+⟩ thus prepares a magic state in the new code.</p>
+
+  <h2>Python and Julia implementations</h2>
+  <ul>
+    <li><a href="https://github.com/Mingyuan1231/LCtoCSS">LCtoCSS</a> (Python) and <a href="https://github.com/Mingyuan1231/LCtoCSS.jl">LCToCSS.jl</a> (Julia) find local Clifford gates and CSS checks.</li>
+    <li><a href="https://github.com/Mingyuan1231/LUtoCSS">LUtoCSS</a> (Python) and <a href="https://github.com/Mingyuan1231/LUEquivalence.jl">LUEquivalence.jl</a> (Julia) implement both LU algorithms.</li>
+  </ul>
+</article>

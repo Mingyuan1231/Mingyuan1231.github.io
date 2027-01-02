@@ -1,7 +1,7 @@
 [
   {
     "slug": "sequence-dependence",
-    "topics": ["Partial graph-state distillation", "Stabilizer check order", "PairMoment"],
+    "topics": ["Partial graph-state distillation", "Entanglement distillation", "Stabilizer check order", "PairMoment"],
     "title": "Sequence Dependence in the Partial Distillation of Graph States",
     "authors": [
       "Mingyuan Wang"
@@ -15,10 +15,10 @@
       { "name": "GraphStatePartialDistillation", "language": ["Julia", "Python"], "url": "https://github.com/Mingyuan1231/GraphStatePartialDistillation" }
     ],
     "summary": "In partial graph-state distillation, reordering commuting stabilizer checks can turn a fidelity loss into a gain. An auxiliary state can introduce an error after the last check that could detect it. I developed PairMoment, which uses pairwise stabilizer correlations to guide the choice of check order.",
-    "description": "Mingyuan Wang explains why stabilizer check order matters in partial graph-state distillation and how PairMoment uses error correlations to select a sequence.",
+    "description": "In partial graph-state distillation, reordering commuting stabilizer checks can turn a fidelity loss into a gain. Mingyuan Wang uses PairMoment to choose the order.",
     "example": {
       "heading": "Stabilizer check order and error detection",
-      "text": "Even with perfect gates, a noisy auxiliary state can introduce an error into the target graph state during a stabilizer check. A later check may detect that error. If the only check that could detect it has already taken place, the error can survive the rest of the pass."
+      "text": "In our work on [GHZ state distillation](/publications/ghz-preserving-gates/) and [graph-state purification](/publications/graph-state-purification/), we chose gates to control how errors propagate. Even with perfect gates, a noisy auxiliary state can introduce an error into the target graph state during a stabilizer check. A later check may detect that error. If the only check that could detect it has already taken place, the error can survive the rest of the pass."
     },
     "abstract": "Conventional graph state purification consumes multiple copies of the target. For large graphs, even a second copy can be difficult to prepare and distribute with sufficient fidelity. We use the term partial distillation for protocols that purify a single target with auxiliary states on small subgraphs. An auxiliary state on a vertex and its neighbors lets us check that vertex's stabilizer generator. Although the generators commute, reordering the checks can turn a fidelity loss into a gain. Even ideal circuits can transfer auxiliary-state errors after the last opportunity to detect them. Checking n generators once each gives n! sequences. Greedily maximizing immediate fidelity avoids exhaustive search but can eliminate every purifying sequence. Fidelity alone cannot reveal which errors remain detectable. To guide sequence selection, we develop PairMoment, a reduced model that uses pairwise stabilizer correlations to predict how postselection changes error probabilities. It reduces storage per candidate state from 2ⁿ graph-basis coefficients to O(n²) moments. Exhaustive comparisons confirm that PairMoment achieves near-optimal output fidelity across graph topologies and noise levels. In our resource comparison, PairMoment yields higher mean fidelity than random selection while using fewer auxiliary qubits per accepted output on average. On larger graphs, our sequences raise the target fidelity even when every randomly sampled sequence lowers it. Check order thus provides an additional degree of freedom in protocol design.",
     "related": "/research/sequence-control/",
@@ -26,7 +26,7 @@
   },
   {
     "slug": "lu-to-css",
-    "topics": ["Stabilizer codes", "Local-unitary equivalence", "CSS codes"],
+    "topics": ["Stabilizer codes", "Local-unitary equivalence", "CSS codes", "LU-to-CSS conversion", "Transversal logical gates"],
     "title": "Local-unitary equivalence and CSS representatives of stabilizer codes",
     "authors": [
       "Mingyuan Wang"
@@ -42,18 +42,18 @@
     ],
     "tag": "LU to CSS",
     "summary": "I proved that all CSS codes in a given local-unitary (LU) orbit belong to one local Clifford class. My algorithms for LU equivalence and LU-to-CSS conversion run in polynomial time for arbitrary stabilizer codes. A single transversal T layer can take a CSS code outside its local Clifford class while implementing a logical T†. Applied to the encoded |+⟩, this switch prepares a magic state in the new code.",
-    "description": "Mingyuan Wang’s algorithms for LU equivalence and LU-to-CSS conversion of stabilizer codes (arXiv:2612.11944) are available in LUtoCSS (Python) and LUEquivalence.jl (Julia).",
+    "description": "Mingyuan Wang proves that all CSS codes in a given LU orbit are LC-equivalent and gives polynomial-time algorithms for LU equivalence and LU-to-CSS conversion.",
     "example": {
       "heading": "Can LU-to-CSS conversion succeed when LC-to-CSS conversion fails?",
       "text": "For the [[27,1,3]] stabilizer code in Proposition C.1, the [LC-to-CSS test](/publications/lc-to-css/) shows that no product of single-qubit Clifford gates can convert the code to CSS form. Applying T† to every qubit does so. In the reverse direction, a transversal T layer implements a logical T† in the encodings used in the paper."
     },
     "abstract": "Local unitaries can map a single stabilizer state to states in exponentially many distinct local Clifford classes. We prove that any two Calderbank–Shor–Steane (CSS) codes in the same local-unitary orbit are local Clifford equivalent. We give one algorithm that decides local-unitary equivalence between two stabilizer codes and another that finds a CSS representative in a given code’s local-unitary orbit or determines that none exists. Both use minimal stabilizer supports to reduce their graph-state searches to binary affine equations. For arbitrary [[n,k]] codes specified by independent generators, each algorithm uses Õ(n⁴) bit operations and constructs the local gates whenever a conversion exists. Moreover, we show how the phases of a transversal diagonal layer on a CSS code determine whether the output is a stabilizer code and, if so, which logical gate the layer implements. In our distance-three examples, a single transversal T layer maps the entire CSS code space onto a stabilizer code whose local Clifford class contains no CSS code. The switch itself implements a logical T†, taking an encoded |+⟩ directly to a magic state in the new encoding.",
-    "related": "/research/#lu-to-css",
-    "relatedLabel": "LU equivalence, CSS representatives and logical gates"
+    "related": "/research/local-equivalence/#lu-to-css",
+    "relatedLabel": "CSS codes in a local-unitary orbit"
   },
   {
     "slug": "lc-to-css",
-    "topics": ["Stabilizer codes", "Local Clifford equivalence", "CSS codes"],
+    "topics": ["Stabilizer codes", "Local Clifford equivalence", "CSS codes", "LC-to-CSS conversion", "Quantum low-density parity-check codes"],
     "title": "Local Clifford equivalence to CSS codes: Polynomial-time classification and conversion",
     "authors": [
       "Mingyuan Wang",
@@ -77,12 +77,12 @@
       "text": "We mixed the generators of three bivariate bicycle codes and applied five random local Clifford transformations to each code. We withheld the transformations from the algorithm. In all 15 tests, it recovered CSS checks of weight six from input checks of maximum weight twelve."
     },
     "abstract": "Calderbank–Shor–Steane (CSS) codes support decoding and fault-tolerant logical operations through separate pure X and pure Z stabilizer checks. Generator choices and single-qubit Clifford transformations can obscure this structure. We give a deterministic polynomial-time algorithm that decides whether an arbitrary stabilizer code is locally Clifford-equivalent to a CSS code and constructs the required transformation and CSS checks whenever such a form exists. For m possibly redundant generator rows on n qubits, the algorithm uses O(mn² + n⁴) binary field operations. We reduce the problem to affine linear systems by characterizing local projectors that preserve the span of the binary stabilizer labels. The conversion preserves code parameters and check sparsity for quantum low-density parity-check (qLDPC) codes. We demonstrate CSS recovery and decoder reuse and resolve previously open LC-to-CSS classification questions for published code constructions. For graph states, LC-to-CSS equivalence corresponds to the existence of a bipartite graph in the local-complementation orbit. We derive a necessary-and-sufficient adjacency-matrix criterion for this property and construct such a graph whenever one exists. Our algorithm makes CSS decoding and fault-tolerant constructions accessible throughout the local Clifford equivalence classes of CSS codes.",
-    "related": "/research/#lc-to-css",
-    "relatedLabel": "Local Clifford equivalence and CSS quantum codes"
+    "related": "/research/local-equivalence/",
+    "relatedLabel": "Local equivalence and CSS codes"
   },
   {
     "slug": "graph-state-purification",
-    "topics": ["Graph states", "Entanglement distillation", "Local Clifford orbits"],
+    "topics": ["Graph states", "Entanglement distillation", "Local Clifford orbits", "Factorized graph-preserving operations"],
     "title": "Efficient Graph State Purification with Factorized Graph-Preserving Operations across Local Clifford Orbits",
     "authors": [
       "Mingyuan Wang",
@@ -103,7 +103,7 @@
     "description": "Mingyuan Wang and colleagues show how to adapt one entanglement distillation circuit to every graph state in a local Clifford (LC) orbit.",
     "example": {
       "heading": "Choosing a graph within an LC orbit",
-      "text": "Graph states in the same local Clifford (LC) orbit represent the same entanglement resource. Their graphs can differ in how many leaves they have and whether they are bipartite. These features determine which graph-preserving gates we can use for entanglement distillation. A graph with a larger set of available gates can yield a better purification circuit. We can then adapt that circuit to every graph state in the orbit by changing local bases."
+      "text": "Graph states in the same local Clifford (LC) orbit represent the same entanglement resource. Their graphs can differ in how many leaves they have and whether they are bipartite. These features determine which graph-preserving gates we can use for entanglement distillation. For a star graph, we recover the [GHZ-preserving gates](/publications/ghz-preserving-gates/) up to a local change of basis. A graph with a larger set of available gates can yield a better purification circuit. We can then adapt that circuit to every graph state in the orbit by changing local bases."
     },
     "related": "/research/entanglement-distillation/#graph-state-purification",
     "relatedLabel": "Graph-state purification across local Clifford orbits",
@@ -111,7 +111,7 @@
   },
   {
     "slug": "ghz-preserving-gates",
-    "topics": ["GHZ states", "Entanglement distillation", "GHZ-preserving gates"],
+    "topics": ["GHZ states", "Entanglement distillation", "GHZ-preserving gates", "Entanglement pumping"],
     "title": "GHZ-Preserving Gates and Optimized Distillation Circuits",
     "authors": [
       "Mingyuan Wang",
@@ -144,7 +144,7 @@
   },
   {
     "slug": "inse-gase-heterostructures",
-    "topics": ["InSe/GaSe heterostructures", "Interfacial charge transfer", "Gate-induced hysteresis"],
+    "topics": ["InSe/GaSe heterostructures", "Interfacial charge transfer", "Gate-induced hysteresis", "Two-dimensional semiconductors"],
     "title": "Interfacial Charge Transfer and Gate-Induced Hysteresis in Monochalcogenide InSe/GaSe Heterostructures",
     "authors": [
       "Arvind Shankar Kumar",
@@ -171,7 +171,7 @@
   },
   {
     "slug": "wide-aperture-exoplanet-telescope",
-    "topics": ["Wide Aperture Exoplanet Telescope", "Ground-based telescopes"],
+    "topics": ["Wide Aperture Exoplanet Telescope", "Ground-based telescopes", "Optical telescope design"],
     "title": "Wide Aperture Exoplanet Telescope: a low-cost flat configuration for a 100+ meter ground based telescope",
     "authors": [
       "Benjamin Monreal",
