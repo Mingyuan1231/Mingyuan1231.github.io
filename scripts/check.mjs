@@ -77,7 +77,8 @@ if (origin) {
 }
 const papers = JSON.parse(await readFile(new URL('../content/publications.json',import.meta.url),'utf8'));
 const cvPapers = cv.split('<section id="publications"')[1].split('</section>')[0];
-assert.ok(cvPapers.includes('First on arXiv'));
+assert.match(cvPapers,/<h2 id="h-publications">Publications<\/h2>\s*<div class="year-group">/);
+assert.doesNotMatch(cvPapers,/pub-stats|pub-headings?|time-guide|First on arXiv|Title &amp; source/);
 assert.equal(cvSchema.citation.length,papers.length);
 const bySubmission = papers.toSorted((a,b)=>b.arxiv.localeCompare(a.arxiv));
 const cvGroups = [...cvPapers.matchAll(/<h4 id="pub-([\d-]+)"[^>]*><time datetime="\1">[A-Z][a-z]{2}<\/time>[\s\S]*?<\/ol>/g)];

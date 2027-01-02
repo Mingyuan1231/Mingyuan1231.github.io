@@ -8,16 +8,15 @@ function monthLabel(date) {
   return `<time datetime="${date}">${label}</time>`;
 }
 
-function byYearAndMonth(entries, dateOf, prefix, renderItem, guideId) {
+function byYearAndMonth(entries, dateOf, prefix, renderItem) {
   const groups = Map.groupBy(entries, entry => dateOf(entry).slice(0,4));
-  const guide = guideId ? ` aria-describedby="${guideId}"` : '';
   return Array.from(groups, ([year, items]) => {
     const id = `${prefix}-year-${year}`;
     const months = Map.groupBy(items, dateOf);
     return `<div class="year-group">
       <h3 id="${id}"><time datetime="${year}">${year}</time></h3>
       <div>${Array.from(months, ([month, rows]) => `<div class="month-group">
-        <h4 id="${prefix}-${month}"${guide}>${monthLabel(month)}</h4>
+        <h4 id="${prefix}-${month}">${monthLabel(month)}</h4>
         <ol aria-labelledby="${id} ${prefix}-${month}">${rows.map(renderItem).join('')}</ol>
       </div>`).join('\n')}</div>
     </div>`;
@@ -33,9 +32,6 @@ function arxivMonth(paper) {
 }
 
 function publicationList(papers, {esc, arxivLink, publicationSource}) {
-  const articles = papers.filter(p => p.journal).length;
-  const preprints = papers.length - articles;
-  const stats = `${articles} journal article${articles === 1 ? '' : 's'} · ${preprints} preprint${preprints === 1 ? '' : 's'}`;
   const sorted = papers.toSorted((a,b) => b.arxiv.localeCompare(a.arxiv, 'en', {numeric:true}));
   function paperRow(p) {
     const year = p.date.slice(0,4);
@@ -45,9 +41,8 @@ function publicationList(papers, {esc, arxivLink, publicationSource}) {
     return `<li><a class="pub-title" href="/publications/${esc(p.slug)}/">${esc(p.title)}</a><span class="pub-source">${source}</span></li>`;
   }
   return `<section id="publications" aria-labelledby="h-publications">
-    <div class="pub-heading"><h2 id="h-publications">Publications</h2><p class="pub-stats">${stats}</p></div>
-    <div class="pub-headings"><span id="time-guide">First on arXiv</span><span>Title &amp; source</span></div>
-    ${byYearAndMonth(sorted, arxivMonth, 'pub', paperRow, 'time-guide')}
+    <h2 id="h-publications">Publications</h2>
+    ${byYearAndMonth(sorted, arxivMonth, 'pub', paperRow)}
   </section>`;
 }
 
