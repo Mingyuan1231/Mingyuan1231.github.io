@@ -1,14 +1,20 @@
 <article class="prose">
-  <p>In partial graph-state distillation, changing the order of the same commuting checks can turn a fidelity loss into a gain. To check the stabilizer generator at one vertex, only the parties at that vertex and its neighbors need to share an auxiliary state. Even with perfect gates, the check can transfer an error from the auxiliary state to the target. Whether the <a href="/publications/sequence-dependence/#example">transferred error escapes detection</a> depends on which checks remain.</p>
+  <p>In partial distillation, a small auxiliary state lets us check one stabilizer generator of a graph state. Consider two commuting generators, A and B. Even with perfect gates, checking A can transfer an error from the auxiliary state that flips the sign of B. Checking B next can reveal it. If we checked B first, the <a href="/publications/sequence-dependence/#example">same error can escape detection</a>.</p>
 
-  <h2>Limitations of greedy selection</h2>
-  <p>Two states with the same fidelity can have different errors. The remaining checks may catch most of the errors in one state and very few in the other. Choosing the check that gives the highest immediate fidelity can rule out every sequence that would improve the target by the end of the pass.</p>
+  <h2>Choosing a sequence and tracking the state</h2>
+  <p>For an <em>n</em>-qubit graph state, a complete pass checks each of the <em>n</em> generators once. That gives <em>n</em>! possible orders. Following even one order requires us to track how each check changes the state. Each sign can be right or wrong, so the full probability table has 2<sup><em>n</em></sup> entries.</p>
+  <p>A greedy search picks the check that gives the highest immediate fidelity. Even with the exact probability table, a single such choice can rule out every sequence that would improve fidelity over the complete pass.</p>
 
-  <h2>PairMoment</h2>
-  <p>PairMoment tracks the probability of a stabilizer sign error at each vertex and the probability of simultaneous errors at each pair of vertices. These correlations let me estimate how passing a check at one vertex changes the error probabilities elsewhere. The search stores O(n²) moments per candidate state for a graph with n vertices.</p>
+  <h2>Which errors can the remaining checks catch?</h2>
+  <p>Two partial sequences can check the same vertices and leave the target at the same fidelity. In one case, most errors may flip a sign we have yet to check. In the other, most may flip only signs we have already checked. The same remaining checks can then remove very different fractions of the errors.</p>
 
-  <h2>Resource cost</h2>
-  <p>If a check fails, the parties can stop before preparing the remaining auxiliary states. Across the settings in which all strategies improved fidelity, sequences selected with PairMoment gave a higher mean output fidelity than random sequences. They also used fewer auxiliary qubits per accepted output on average.</p>
+  <h2>Why PairMoment tracks pairs</h2>
+  <p>If the errors in A and B always occur together, an ideal check of A removes every target that would fail B. If the errors never occur together, all the targets that would fail B survive the first check. The individual error rates can be identical in the two cases.</p>
+  <p>PairMoment stores the error probability for each stabilizer sign and the probability that each pair is wrong together. These are enough to predict the joint acceptance of two successive checks in my noise model. Updating a pair after a third check can require a three-sign probability. I approximate these higher-order terms to keep storage at O(<em>n</em>²) per candidate state.</p>
+  <p>With this reduced model, I can keep competing partial sequences in a beam search. Later checks can reverse their ranking.</p>
+
+  <h2>What a failed pass costs</h2>
+  <p>The parties stop at the first failed check. If they catch an error early, they can skip preparing the remaining auxiliary states. I ranked sequences by estimated fidelity alone. Across the settings where all strategies improved fidelity, the selected sequences gave higher mean fidelity than random sequences and used fewer auxiliary qubits per accepted output on average.</p>
 
   <h2>Paper, code and data</h2>
   <p id="abstract">Mingyuan Wang. <a href="/publications/sequence-dependence/">Sequence Dependence in the Partial Distillation of Graph States</a>. <a href="https://doi.org/10.48550/arXiv.2612.35645">arXiv:2612.35645</a> (2026).</p>

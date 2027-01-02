@@ -1,17 +1,17 @@
 <article class="prose">
-  <p>Entanglement distillation uses noisy copies of a shared quantum state to produce a smaller number of higher-fidelity copies. For Greenberger–Horne–Zeilinger (GHZ) states and more general graph states, we can search for distillation circuits by tracking how gates permute binary error labels.</p>
+  <p>Suppose we have finished applying gates to the copy we want to keep. We can still learn about its errors by measuring the other copies. Earlier gates have correlated their errors with those of the target. If a measurement outcome is more likely when the target has an error, rejecting runs with that outcome can raise the fidelity of the accepted targets.</p>
 
-  <h2 id="ghz-distillation">GHZ state distillation under gate and measurement noise</h2>
-  <p>In <a href="/publications/ghz-preserving-gates/">GHZ-Preserving Gates and Optimized Distillation Circuits</a> (<em>Quantum</em> 10, 2295, 2026), we represent local Clifford operations that preserve the GHZ basis as affine transformations of binary labels. Each gate updates a label in O(1) time. This makes it practical to search for distillation circuits tailored to a given noise model.</p>
+  <h2 id="ghz-distillation">Reading out errors in GHZ state distillation</h2>
+  <p>For a Greenberger–Horne–Zeilinger (GHZ) state of three or more qubits, a single Z error on any qubit flips the same relative phase. A single X error makes the affected qubit disagree with the others. A measurement that tells us about one kind of error can leave the other undetected.</p>
+  <p>In our work on <a href="/publications/ghz-preserving-gates/">GHZ state distillation</a>, we track a binary label for each copy. The label records the phase and which qubits disagree. A GHZ-preserving gate permutes the joint labels of the copies, so we can follow how a later measurement on one copy reveals information about another.</p>
 
-  <p>A protocol can raise output fidelity by discarding more runs. To compare circuits, we fixed the number of input GHZ states and required each candidate to match or exceed the success probability of recurrent pumping. In our simulations, optimized circuits achieved higher output fidelity. Some used more memory per node than pumping.</p>
+  <h2>How often does the circuit succeed?</h2>
+  <p>A circuit can improve its output fidelity simply by accepting fewer runs. We fixed the number of input states and required each candidate to succeed at least as often as recurrent entanglement pumping. In simulations, our optimized circuits achieved higher fidelity under this constraint. Some needed more memory per node because the parties had to store several copies at once.</p>
 
-  <h2 id="graph-state-purification">Graph-state purification across local Clifford orbits</h2>
-  <p>For <a href="/publications/graph-state-purification/">entanglement distillation of graph states</a>, we can choose which graph in a local complementation (LC) orbit to use for circuit design. Local complementation changes the edges among the neighbors of a vertex. It can change the number of leaves and whether the graph is bipartite, both of which affect the available graph-preserving gates. We search for a circuit on a minimum-edge representative, then adapt it to other states in the same LC orbit by changing local bases.</p>
-
-  <p>In one circuit for a five-qubit T graph, an early gate correlates the error labels of the target and the other copies. Later gates act on the other copies. Their measurement outcomes reveal errors on the target, so postselection can raise its fidelity without exposing it to another noisy gate.</p>
-
-  <p>When a second copy of the target is hard to prepare, <a href="/publications/sequence-dependence/">partial graph-state distillation</a> uses smaller auxiliary states. I showed that <a href="/research/sequence-control/">the order of stabilizer checks</a> determines which errors can still be detected. I also study how <a href="/research/graph-state-synthesis/">resource-constrained graph-state synthesis</a> shapes the errors that later checks must catch.</p>
+  <h2 id="graph-state-purification">Choosing a graph for circuit design</h2>
+  <p>A star graph and a complete graph on the same vertices are one local complementation apart. Complementing at the center of the star adds every edge between its leaves. For three or more vertices, the leaves disappear and the graph is no longer bipartite. The entanglement is unchanged up to local Clifford gates.</p>
+  <p>In our factorized description, one family of gates requires a bipartite graph. Another acts on a leaf and its neighbor. The star makes both families available. In our work on <a href="/publications/graph-state-purification/">entanglement distillation of graph states</a>, we design a circuit on a minimum-edge representative of a local Clifford orbit. A change of local basis then lets us use that circuit for any graph state in the orbit.</p>
+  <p>When a second copy of the target is too costly to distribute, <a href="/publications/sequence-dependence/">partial distillation</a> uses smaller auxiliary states. We can then choose <a href="/research/sequence-control/">which stabilizer to check first</a>.</p>
 
   <h2>Julia packages for entanglement distillation</h2>
   <ul>

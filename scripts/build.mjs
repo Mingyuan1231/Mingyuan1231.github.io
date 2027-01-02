@@ -33,14 +33,23 @@ const person = {
 const routes = [];
 const researchTopics = {
   '/research/': ['Quantum error correction', 'Local equivalence of stabilizer codes', 'CSS codes', 'Entanglement distillation', 'Stabilizer check order', 'Graph-state synthesis'],
-  '/research/local-equivalence/': ['Stabilizer codes', 'CSS codes', 'Local Clifford equivalence', 'Local-unitary equivalence', 'Transversal logical gates'],
-  '/research/entanglement-distillation/': ['Entanglement distillation', 'GHZ states', 'Graph states', 'Local complementation orbits'],
-  '/research/sequence-control/': ['Partial graph-state distillation', 'Entanglement distillation', 'Stabilizer check order', 'PairMoment'],
-  '/research/graph-state-synthesis/': ['Graph-state synthesis', 'Fusion operations', 'Quantum networks'],
+  '/research/local-equivalence/': ['Stabilizer codes', 'CSS codes', 'Local Clifford equivalence', 'Local-unitary equivalence', 'Canonical purification', 'Transversal logical gates'],
+  '/research/entanglement-distillation/': ['Entanglement distillation', 'GHZ states', 'Graph states', 'Local Clifford orbits', 'Local complementation'],
+  '/research/sequence-control/': ['Partial graph-state distillation', 'Entanglement distillation', 'Stabilizer check order', 'PairMoment', 'Beam search'],
+  '/research/graph-state-synthesis/': ['Graph-state synthesis', 'Fusion operations', 'Correlated errors', 'Entanglement distillation', 'Syndrome extraction'],
 };
 
 function publicationSource(p) {
   return p.journal ? `https://doi.org/${p.doi}` : arxivUrl(p);
+}
+
+function softwareSource(p, {name, language, url}) {
+  return {
+    '@type': 'SoftwareSourceCode', '@id': url, name, url,
+    codeRepository: url, programmingLanguage: language,
+    author: { '@type': 'Person', '@id': person['@id'], name: config.name },
+    isBasedOn: publicationSource(p)
+  };
 }
 
 const subjects = names => names.map(name => ({'@type':'Thing', name}));
@@ -75,10 +84,17 @@ function webPageSchema(route, title, description, body) {
   }
   const topics = researchTopics[route];
   if (!topics) return {...page, about:person};
+  page['@id'] = page.url;
+  page.dateModified = config.lastModified[route];
   if (route === '/research/') {
-    page.dateModified = config.lastModified[route];
     page.hasPart = Array.from(body.matchAll(/<h2><a href="(\/research\/[a-z-]+\/)">([^<]+)<\/a><\/h2>/g),
-      ([,path,name]) => ({'@type':'WebPage', url:absolute(path), name, about:subjects(researchTopics[path])}));
+      ([,path,name]) => ({'@type':'WebPage', '@id':absolute(path), url:absolute(path), name, about:subjects(researchTopics[path])}));
+  } else {
+    page.isPartOf = {'@type':'WebPage', '@id':absolute('/research/'), url:absolute('/research/'), name:'Research'};
+    const software = papers.flatMap(p => (p.implementations || [])
+      .filter(repo => body.includes(`href="${repo.url}"`))
+      .map(repo => softwareSource(p,repo)));
+    if (software.length) page.mentions = software;
   }
   return {...page, author:person, about:subjects(topics), citation:linkedPapers(body)};
 }
@@ -210,12 +226,7 @@ for (const p of papers) {
   const citations = linkedPapers(example);
   if (citations.length) publicationSchema.citation = citations;
   if (p.implementations) {
-    publicationSchema.subjectOf = p.implementations.map(({name, language, url}) => ({
-      '@type': 'SoftwareSourceCode', '@id': url, name, url,
-      codeRepository: url, programmingLanguage: language,
-      author: { '@type': 'Person', '@id': person['@id'], name: config.name },
-      isBasedOn: publicationSource(p)
-    }));
+    publicationSchema.subjectOf = p.implementations.map(repo => softwareSource(p,repo));
   }
   if (p.journal) {
     const volume = {'@type':'PublicationVolume',volumeNumber:p.volume,isPartOf:{'@type':'Periodical',name:p.journal}};
@@ -247,16 +258,20 @@ await page('/research/','Quantum Codes and Entanglement Distillation | Mingyuan 
   'Mingyuan Wang studies local equivalence of stabilizer codes, conversion to CSS form, entanglement distillation of GHZ and graph states, and graph-state synthesis.',
   `${heading('Research')}${await content('research')}`);
 
-await page('/research/local-equivalence/','Local Equivalence and CSS Codes | Mingyuan Wang','Mingyuan Wang explains when single-qubit gates can convert a stabilizer code to CSS form and how switching codes can implement a logical gate.',
-  `${heading('Local equivalence and CSS codes','When do we need non-Clifford gates to reach CSS form?')}${await content('local-equivalence')}`);
+await page('/research/local-equivalence/','Local Equivalence of Stabilizer Codes and CSS Form | Mingyuan Wang',
+  'Mingyuan Wang explains why CSS codes in the same local-unitary orbit are local Clifford equivalent and how LC-to-CSS and LU-to-CSS conversion differ.',
+  `${heading('Local equivalence and CSS codes','If two changes of local basis bring a code to CSS form, how different can the results be?')}${await content('local-equivalence')}`);
 
-await page('/research/entanglement-distillation/','Entanglement Distillation: GHZ & Graph States | Mingyuan Wang','Mingyuan Wang studies entanglement distillation of GHZ and graph states. One purification circuit can be adapted to every graph state in a local Clifford orbit.',
-  `${heading('Entanglement distillation','How can we purify GHZ and graph states with noisy gates and limited memory?')}${await content('entanglement-distillation')}`);
+await page('/research/entanglement-distillation/','Entanglement Distillation: GHZ & Graph States | Mingyuan Wang',
+  'Mingyuan Wang explains how entanglement distillation detects errors in GHZ and graph states and why the choice of graph within a local Clifford orbit matters.',
+  `${heading('Entanglement distillation','How can a measurement on a copy we discard improve the state we keep?')}${await content('entanglement-distillation')}`);
 
-await page('/research/sequence-control/','Check Order in Partial Graph-State Distillation | Mingyuan Wang','How the order of stabilizer checks changes graph-state fidelity and the number of auxiliary qubits consumed in partial distillation.',
+await page('/research/sequence-control/','Check Order in Partial Graph-State Distillation | Mingyuan Wang',
+  'Mingyuan Wang explains why stabilizer check order matters in partial graph-state distillation and how PairMoment uses pairwise error correlations to guide the search.',
   `${heading('Check order in partial graph-state distillation')}${await content('sequence-control')}`);
 
-await page('/research/graph-state-synthesis/','Resource-Constrained Graph-State Synthesis | Mingyuan Wang','Ongoing research on reachable error distributions in graph-state synthesis using noisy resource states and fusion operations, with task-aware optimization goals.',
+await page('/research/graph-state-synthesis/','Resource-Constrained Graph-State Synthesis | Mingyuan Wang',
+  'Mingyuan Wang studies how fusion plans shape correlated errors in graph states and how these errors affect entanglement distillation and syndrome extraction.',
   `${heading('Resource-constrained graph-state synthesis')}${await content('graph-state-synthesis')}`);
 
 const cvStyle = await readFile(path.join(root,'content/cv.css'),'utf8');

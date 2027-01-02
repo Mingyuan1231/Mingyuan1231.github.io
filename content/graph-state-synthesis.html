@@ -1,15 +1,16 @@
 <article class="prose">
-  <p>I study how to assemble a target graph state from a limited set of noisy resource states and fusion operations. My goal is to choose a construction that reduces the errors most likely to disrupt the next stage of a quantum protocol.</p>
+  <p>I am studying how to assemble a graph state when the available resource states and fusion operations are noisy. Even when the target graph is fixed, I can choose which smaller states to prepare and in what order to fuse them. I want to know how these choices constrain the correlations among errors on the output qubits.</p>
 
-  <h2>Error distributions for a fixed graph</h2>
-  <p>Different decompositions and fusion plans may produce the same ideal target graph. Under noise, those construction choices can yield different local error rates, spatial patterns, and correlations. My current work asks which error distributions are reachable for a given resource library and noise model, and how graph topology and resource constraints restrict those possibilities.</p>
+  <h2>Which errors come from the same fault?</h2>
+  <p>Imagine a fault in one of the resource states. As I follow it through the remaining fusions, I can record which stabilizer signs it flips on the final graph. I then ask whether the signs that flipped together would still do so if we fused the same resources in a different order.</p>
+  <p>For a fixed library of resources and a given noise model, I am interested in the full set of reachable error distributions. If a harmful correlation appears in every plan, avoiding it may require a different resource state or a different fusion operation.</p>
 
-  <h2>Task-aware graph-state synthesis</h2>
-  <p>Two graph states with the same fidelity can have different patterns of correlated errors. Those patterns can affect quantum error correction, measurement-based computation, and quantum-network protocols differently. I am studying how to choose decompositions and fusion plans based on the cost of those errors in the protocol that uses the state.</p>
+  <h2>Two uses for the same graph state</h2>
+  <p>Consider a graph state that will undergo <a href="/research/sequence-control/">partial distillation</a>. If a fault flips two stabilizer signs together, a check of either sign can reveal it. If the two signs usually flip in separate runs, the same check may miss most errors in the other sign. Knowing the error rate of each sign alone leaves this distinction unresolved.</p>
+  <p>Now suppose we use the state as an ancilla to <a href="/research/#qec-co-design">measure a stabilizer of a quantum code</a>. I want to know which errors change the reported syndrome and which propagate to the data qubits. A single fault that reaches several data qubits may be particularly costly to correct.</p>
 
-  <h2>Open problems</h2>
-  <p>For a quantum network, I want to identify which errors in the resource states most affect the <a href="/research/#distributed-resources">delivery of logical entanglement</a>. I plan to study how the answer depends on link quality, the available quantum memory, and the schedule for attempting entanglement generation.</p>
-  <p>For error correction, I plan to trace how errors in an ancillary graph state propagate to the measured syndrome and the logical qubits. I am interested in whether choosing a different graph in the same local Clifford orbit can reduce the cost of <a href="/research/#qec-co-design">syndrome extraction on a given hardware layout</a>.</p>
+  <h2>Choosing a fusion plan</h2>
+  <p>I want to know when two plans with the same resource cost and the same graph-state fidelity give different results in these protocols. For a network, the comparison would follow the errors through distillation to the <a href="/research/#distributed-resources">logical entanglement delivered to the users</a>. For syndrome extraction, it would follow them through decoding to the logical error rate.</p>
 
   <h2>Related work</h2>
   <ul>

@@ -116,15 +116,37 @@ assert.doesNotMatch(publications + research,/class="(?:eyebrow|lead)"/);
 assert.ok(research.includes('QuantumClifford.jl'));
 const researchSchema = schemaOf(research);
 assert.equal(researchSchema.dateModified,config.lastModified['/research/']);
+assert.equal(researchSchema['@id'],researchSchema.url);
 const topicPaths = ['local-equivalence','entanglement-distillation','sequence-control','graph-state-synthesis'];
 assert.equal(researchSchema.hasPart.length,topicPaths.length);
+const descriptions = new Set();
 for (const slug of topicPaths) {
   const route = `/research/${slug}/`;
-  const topic = schemaOf(await readFile(path.join(root,route,'index.html'),'utf8'));
+  const html = await readFile(path.join(root,route,'index.html'),'utf8');
+  const topic = schemaOf(html);
   const part = researchSchema.hasPart.find(p=>p.url === topic.url);
   assert.ok(part && research.includes(`<h2><a href="${route}">${part.name}</a></h2>`),`Missing topic link: ${route}`);
   assert.deepEqual(part.about,topic.about);
+  assert.equal(part['@id'],topic['@id']);
+  assert.equal(topic.isPartOf['@id'],researchSchema['@id']);
+  assert.equal(topic.dateModified,config.lastModified[route]);
+  assert.doesNotMatch(html,/127\.0\.0\.1|localhost|\(preview\)|\.qa\//);
+  if (origin) {
+    assert.equal(topic['@id'],origin+route);
+    assert.ok(html.includes(`rel="canonical" href="${topic.url}"`));
+    assert.doesNotMatch(html,/noindex|nosnippet/);
+  }
+  const description = html.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.ok(html.includes(`property="og:description" content="${description}"`));
+  assert.equal(topic.description,description.replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&quot;', '"'));
+  descriptions.add(description);
+  const repos = [...html.matchAll(/href="(https:\/\/github\.com\/[^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual((topic.mentions || []).map(s=>s.codeRepository).sort(), [...new Set(repos)].sort());
+  for (const software of topic.mentions || []) {
+    assert.ok(topic.citation.some(p=>p.sameAs === software.isBasedOn),`Missing source for ${software.name}`);
+  }
 }
+assert.equal(descriptions.size,topicPaths.length,'Duplicate topic descriptions');
 async function checkCitations(html, route) {
   const schema = schemaOf(html);
   const paths = new Set([...html.matchAll(/href="(\/publications\/[a-z0-9-]+\/)(?:#[^"]*)?"/g)].map(m=>m[1]));
