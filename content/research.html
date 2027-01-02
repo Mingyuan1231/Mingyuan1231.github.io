@@ -1,12 +1,12 @@
 <div class="prose research-prose">
-  <p>I study how the structure of stabilizer codes and graph states determines which quantum operations are possible. In quantum error correction, I look for single-qubit gates that expose a code’s structure and can change its logical encoding. In quantum networks, I design circuits that distill multipartite entanglement when gates, measurements, and auxiliary states are noisy.</p>
+  <p>In quantum error correction, I study when single-qubit gates can convert a stabilizer code to Calderbank–Shor–Steane (CSS) form and which logical gates we can implement by switching codes. In quantum networks, I design circuits that distill multipartite entanglement when gates, measurements, and auxiliary states are noisy.</p>
 
   <div class="topic-list">
     <article id="lu-to-css">
       <p class="project-status">Preprint · <a href="https://arxiv.org/abs/2612.11944">LU to CSS (arXiv:2612.11944)</a></p>
       <h2><a href="/publications/lu-to-css/">Local-unitary equivalence and CSS representatives of stabilizer codes</a></h2>
-      <p>A local-unitary (LU) orbit can contain stabilizer states from exponentially many local Clifford (LC) classes. I proved that all Calderbank–Shor–Steane (CSS) codes in the same LU orbit on fixed, labeled qubits belong to a single LC class.</p>
-      <p>Can we find that class starting from an arbitrary stabilizer code? My LU-to-CSS algorithm finds a CSS representative, its signed checks, and the single-qubit gates that reach it, or determines that none exists. A second algorithm decides LU equivalence between any two given stabilizer codes and constructs the exact gates for equivalent pairs. Both use minimal stabilizer supports and run in deterministic polynomial time for any number of logical qubits.</p>
+      <p>A local-unitary (LU) orbit can contain stabilizer states from exponentially many local Clifford (LC) classes. I proved that all CSS codes in the same LU orbit on fixed, labeled qubits belong to a single LC class.</p>
+      <p>Reaching that class from a given stabilizer code can still require non-Clifford gates. My LU-to-CSS algorithm decides whether a CSS representative exists and, when it does, constructs its signed checks and the single-qubit gates for the conversion. A second algorithm decides LU equivalence between any two given stabilizer codes and constructs the exact gates for equivalent pairs. Both use minimal stabilizer supports and run in deterministic polynomial time for any number of logical qubits.</p>
       <p>The input and output codes alone do not determine the logical operation. I showed how the phases of a transversal diagonal layer on a CSS code determine whether the output is a stabilizer code and, if so, which logical gate the layer implements. In my distance-three examples, a single transversal T layer maps a CSS code outside its local Clifford class. The switch implements a logical T† and turns an encoded |+⟩ into a magic state.</p>
     </article>
     <article id="lc-to-css">
@@ -32,16 +32,16 @@
       <p class="project-status">Ongoing research</p>
       <h2><a href="/research/graph-state-synthesis/">Resource-constrained graph-state synthesis</a></h2>
       <p>Different construction plans can produce the same ideal graph state while leaving different error distributions. I am studying which distributions are reachable from a restricted library of noisy resource states and fusion operations.</p>
-      <p>My goal is to select decompositions and fusion plans according to the downstream task, including quantum-network and error-correction protocols.</p>
+      <p>To choose between fusion plans, I study how the errors they leave on the graph state affect the delivery of entanglement in a network or the outcome of a syndrome measurement.</p>
     </article>
   </div>
 
   <section id="future-directions">
     <h2>Future directions</h2>
     <h3 id="distributed-resources">Resource design for quantum networks and error correction</h3>
-    <p>I aim to tailor the generation and delivery of logical entanglement to the distributed operations it supports. I plan to study how differences in link quality and finite quantum memories affect the scheduling of probabilistic entanglement generation. For error correction, I want to optimize ancillary states according to how their errors affect syndrome measurements and logical error rates.</p>
+    <p>When entanglement generation is probabilistic, a network may have to store an entangled pair on one link while waiting for another link to succeed. I want to understand how to schedule these attempts to deliver logical entanglement when links differ in quality and quantum memory is limited. For error correction, I plan to compare ancillary states by how their errors affect syndrome measurements and how often they lead to logical errors.</p>
     <h3 id="qec-co-design">Hardware-aware syndrome extraction</h3>
-    <p>The cost of preparing a graph state depends on which qubits can interact directly. Starting from minimum-edge graphs, I plan to search local Clifford orbits for efficient implementations of stabilizer checks and small syndrome-extraction circuits. I will compare two-qubit gate counts, depth, routing costs, and exposure to correlated faults, then test promising designs under circuit-level noise. My goal is to reduce logical error rates in repeated syndrome extraction and modular fault-tolerant protocols.</p>
+    <p>A minimum-edge graph can still be costly to prepare if its edges join qubits that cannot interact directly. I plan to search its local Clifford orbit for ways to measure the same stabilizer checks with less routing. I will compare two-qubit gate counts, circuit depth, routing costs, and exposure to correlated faults. Simulations under circuit-level noise will let me test whether these choices reduce logical error rates in repeated syndrome extraction and modular fault-tolerant protocols.</p>
   </section>
 
   <section id="methods">
