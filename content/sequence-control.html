@@ -1,18 +1,17 @@
 <article class="prose">
-  <p id="abstract">Mingyuan Wang. <a href="/publications/sequence-dependence/">Sequence Dependence in the Partial Distillation of Graph States</a>. <a href="https://doi.org/10.48550/arXiv.2612.35645">arXiv:2612.35645</a> (2026).</p>
-
-  <h2>Why does stabilizer check order matter?</h2>
   <p>In partial graph-state distillation, changing the order of the same commuting checks can turn a fidelity loss into a gain. A small auxiliary state shared by a vertex and its neighbors lets us check one stabilizer of a large graph state. Even with perfect gates, the check can transfer an error from the auxiliary state to the target. Whether the <a href="/publications/sequence-dependence/#example">transferred error escapes detection</a> depends on which checks remain.</p>
 
-  <h2>Why can a greedy choice fail?</h2>
+  <h2>Limitations of greedy selection</h2>
   <p>Two states with the same fidelity can have different errors. The remaining checks may catch most of the errors in one state and very few in the other. Choosing the check that gives the highest immediate fidelity can rule out every sequence that would improve the target by the end of the pass.</p>
 
-  <h2>What does PairMoment track?</h2>
+  <h2>PairMoment</h2>
   <p>PairMoment tracks the probability of a stabilizer sign error at each vertex and the probability of simultaneous errors at each pair of vertices. These correlations let me estimate how passing a check at one vertex changes the error probabilities elsewhere. The search stores O(n²) moments per candidate state for a graph with n vertices.</p>
 
-  <h2>How does check order affect the cost per accepted output?</h2>
+  <h2>Resource cost</h2>
   <p>If a check fails, the parties can stop before preparing the remaining auxiliary states. Across the settings in which all strategies improved fidelity, the sequences I selected with PairMoment achieved higher mean output fidelity and used fewer auxiliary qubits per accepted output on average than random sequences.</p>
 
-  <h2>Code and data</h2>
-  <p>The <a href="https://github.com/Mingyuan1231/GraphStatePartialDistillation">GraphStatePartialDistillation repository</a> contains my Julia implementation of PairMoment, the selected sequences, and Python scripts to reproduce the figures and tables. My earlier work on <a href="/research/entanglement-distillation/">GHZ and graph-state distillation</a> explores how to choose the gates in a purification circuit.</p>
+  <h2>Paper, code and data</h2>
+  <p id="abstract">Mingyuan Wang. <a href="/publications/sequence-dependence/">Sequence Dependence in the Partial Distillation of Graph States</a>. <a href="https://doi.org/10.48550/arXiv.2612.35645">arXiv:2612.35645</a> (2026).</p>
+  <p>The <a href="https://github.com/Mingyuan1231/GraphStatePartialDistillation">GraphStatePartialDistillation repository</a> contains my Julia implementation of PairMoment, the selected sequences, and Python scripts to reproduce the figures and tables.</p>
+  <p>My earlier work on <a href="/research/entanglement-distillation/">GHZ and graph-state distillation</a> explores how to choose the gates in a purification circuit.</p>
 </article>

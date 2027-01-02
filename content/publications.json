@@ -13,12 +13,11 @@
     "implementations": [
       { "name": "GraphStatePartialDistillation", "language": ["Julia", "Python"], "url": "https://github.com/Mingyuan1231/GraphStatePartialDistillation" }
     ],
-    "tag": "Graph-state distillation",
     "summary": "In partial graph-state distillation, reordering commuting stabilizer checks can turn a fidelity loss into a gain. An auxiliary state can introduce an error after the last check that could detect it. I developed PairMoment, which uses pairwise stabilizer correlations to guide the choice of check order.",
     "description": "Mingyuan Wang explains why stabilizer check order matters in partial graph-state distillation and how PairMoment uses error correlations to select a sequence.",
     "example": {
-      "heading": "Can changing the order of the same stabilizer checks turn a fidelity loss into a gain?",
-      "text": "Yes. Even with perfect gates, a noisy auxiliary state can introduce an error into the target graph state during a stabilizer check. A later check may detect that error. If the only check that could detect it has already taken place, the error can survive the entire pass. Reordering the same commuting checks can therefore determine whether partial graph-state distillation improves or degrades the target fidelity."
+      "heading": "Stabilizer check order and error detection",
+      "text": "Even with perfect gates, a noisy auxiliary state can introduce an error into the target graph state during a stabilizer check. A later check may detect that error. If the only check that could detect it has already taken place, the error can survive the entire pass. Reordering the same commuting checks can therefore determine whether partial graph-state distillation improves or degrades the target fidelity."
     },
     "abstract": "Conventional graph state purification consumes multiple copies of the target. For large graphs, even a second copy can be difficult to prepare and distribute with sufficient fidelity. We use the term partial distillation for protocols that purify a single target with auxiliary states on small subgraphs. An auxiliary state on a vertex and its neighbors lets us check that vertex's stabilizer generator. Although the generators commute, reordering the checks can turn a fidelity loss into a gain. Even ideal circuits can transfer auxiliary-state errors after the last opportunity to detect them. Checking n generators once each gives n! sequences. Greedily maximizing immediate fidelity avoids exhaustive search but can eliminate every purifying sequence. Fidelity alone cannot reveal which errors remain detectable. To guide sequence selection, we develop PairMoment, a reduced model that uses pairwise stabilizer correlations to predict how postselection changes error probabilities. It reduces storage per candidate state from 2ⁿ graph-basis coefficients to O(n²) moments. Exhaustive comparisons confirm that PairMoment achieves near-optimal output fidelity across graph topologies and noise levels. In our resource comparison, PairMoment yields higher mean fidelity than random selection while using fewer auxiliary qubits per accepted output on average. On larger graphs, our sequences raise the target fidelity even when every randomly sampled sequence lowers it. Check order thus provides an additional degree of freedom in protocol design.",
     "related": "/research/sequence-control/",
@@ -48,7 +47,7 @@
     },
     "abstract": "Local unitaries can map a single stabilizer state to states in exponentially many distinct local Clifford classes. We prove that any two Calderbank–Shor–Steane (CSS) codes in the same local-unitary orbit are local Clifford equivalent. We give one algorithm that decides local-unitary equivalence between two stabilizer codes and another that finds a CSS representative in a given code’s local-unitary orbit or determines that none exists. Both use minimal stabilizer supports to reduce their graph-state searches to binary affine equations. For arbitrary [[n,k]] codes specified by independent generators, each algorithm uses Õ(n⁴) bit operations and constructs the local gates whenever a conversion exists. Moreover, we show how the phases of a transversal diagonal layer on a CSS code determine whether the output is a stabilizer code and, if so, which logical gate the layer implements. In our distance-three examples, a single transversal T layer maps the entire CSS code space onto a stabilizer code whose local Clifford class contains no CSS code. The switch itself implements a logical T†, taking an encoded |+⟩ directly to a magic state in the new encoding.",
     "related": "/research/#lu-to-css",
-    "relatedLabel": "How CSS representatives, LU equivalence, and logical gates fit together"
+    "relatedLabel": "LU equivalence, CSS representatives and logical gates"
   },
   {
     "slug": "lc-to-css",
@@ -71,7 +70,7 @@
     "summary": "Can single-qubit Clifford gates transform a given stabilizer code into a Calderbank–Shor–Steane (CSS) code? Stefan Krastanov and I solved the LC-to-CSS problem with a deterministic polynomial-time algorithm. It constructs the gates and CSS checks whenever a conversion exists, preserves check sparsity, and lets us reuse CSS decoders.",
     "description": "Mingyuan Wang and Stefan Krastanov give a polynomial-time LC-to-CSS algorithm that constructs local Clifford gates and CSS checks (arXiv:2610.28737).",
     "example": {
-      "heading": "Can the algorithm recover sparse CSS checks after a basis change?",
+      "heading": "Recovering sparse CSS checks after a basis change",
       "text": "We mixed the generators of three bivariate bicycle codes and applied five random local Clifford transformations to each code. We withheld the transformations from the algorithm. In all 15 tests, it recovered CSS checks of weight six from input checks of maximum weight twelve."
     },
     "abstract": "Calderbank–Shor–Steane (CSS) codes support decoding and fault-tolerant logical operations through separate pure X and pure Z stabilizer checks. Generator choices and single-qubit Clifford transformations can obscure this structure. We give a deterministic polynomial-time algorithm that decides whether an arbitrary stabilizer code is locally Clifford-equivalent to a CSS code and constructs the required transformation and CSS checks whenever such a form exists. For m possibly redundant generator rows on n qubits, the algorithm uses O(mn² + n⁴) binary field operations. We reduce the problem to affine linear systems by characterizing local projectors that preserve the span of the binary stabilizer labels. The conversion preserves code parameters and check sparsity for quantum low-density parity-check (qLDPC) codes. We demonstrate CSS recovery and decoder reuse and resolve previously open LC-to-CSS classification questions for published code constructions. For graph states, LC-to-CSS equivalence corresponds to the existence of a bipartite graph in the local-complementation orbit. We derive a necessary-and-sufficient adjacency-matrix criterion for this property and construct such a graph whenever one exists. Our algorithm makes CSS decoding and fault-tolerant constructions accessible throughout the local Clifford equivalence classes of CSS codes.",
@@ -96,11 +95,10 @@
     "implementations": [
       { "name": "GraphPreserving", "language": "Julia", "url": "https://github.com/Mingyuan1231/GraphPreserving" }
     ],
-    "tag": "Graph-state purification",
     "summary": "A purification circuit designed for one graph state can be adapted to every graph state in its local Clifford orbit by changing local bases. We search for circuits using minimum-edge representatives and factorized graph-preserving operations. In finite-size simulations with gate and measurement noise, optimized circuits can outperform standard recurrence protocols.",
     "description": "Mingyuan Wang and colleagues show how the choice of graph in a local complementation (LC) orbit affects the gates available for graph-state purification.",
     "example": {
-      "heading": "Why does the choice of graph matter if two graph states are locally equivalent?",
+      "heading": "Choosing a graph within an LC orbit",
       "text": "Graph states in the same local Clifford (LC) orbit represent the same entanglement resource. Their graphs can differ in how many leaves they have and whether they are bipartite. These features determine which graph-preserving gates we can use for entanglement distillation. A graph with a larger set of available gates can yield a better purification circuit. We can then adapt that circuit to every graph state in the orbit by changing local bases."
     },
     "related": "/research/entanglement-distillation/#graph-state-purification",
@@ -128,11 +126,10 @@
       { "name": "GHZPreserving.jl", "language": "Julia", "url": "https://github.com/Mingyuan1231/GHZ_Preserving" }
     ],
     "archive": "https://doi.org/10.5281/zenodo.17470505",
-    "tag": "GHZ entanglement distillation",
     "summary": "We simulate gates that preserve the Greenberger–Horne–Zeilinger (GHZ) basis by updating binary labels in O(1) time per gate. This lets us search for GHZ distillation circuits tailored to gate and measurement noise. In simulations, our circuits could reach a target fidelity with fewer input GHZ states than standard protocols.",
     "description": "Mingyuan Wang and colleagues optimize GHZ state distillation under gate and measurement noise and compare it with entanglement pumping. Quantum 10, 2295 (2026).",
     "example": {
-      "heading": "How can GHZ-preserving gates improve the fidelity of a noisy GHZ state?",
+      "heading": "Error detection in GHZ state distillation",
       "text": "GHZ-preserving gates can correlate errors on the state we want to keep with measurement outcomes on other copies. These outcomes help us identify which runs to discard. In our simulations, optimized circuits achieved higher output fidelity than recurrent entanglement pumping while using the same number of input GHZ states and succeeding at least as often."
     },
     "related": "/research/entanglement-distillation/#ghz-distillation",
@@ -159,13 +156,12 @@
     "arxiv": "2005.13514",
     "primaryClass": "cond-mat.mtrl-sci",
     "doi": "10.1021/acsami.0c09635",
-    "tag": "Van der Waals heterostructures",
     "summary": "We observed interfacial charge transfer in stacked InSe/GaSe heterostructures. Applying a gate voltage through GaSe produced pronounced hysteresis in electron transport through InSe. The conductance decay rate also depended on gate voltage, consistent with dynamical charge transfer between the layers.",
     "description": "A study coauthored by Mingyuan Wang links gate-dependent hysteresis in InSe to charge transfer across the InSe/GaSe interface.",
     "abstractSource": "arXiv",
     "abstract": "Heterostructures of 2D van der Waals semiconductor materials offer a diverse playground for exploring fundamental physics and potential device applications. In InSe/GaSe heterostructures formed by sequential mechanical exfoliation and stacking of 2D monochalcogenides InSe and GaSe, we observe charge transfer between InSe and GaSe due to the 2D van der Waals interface formation and a strong hysteresis effect in the electron transport through the InSe layer when a gate voltage is applied through the GaSe layer. A gate voltage dependant conductance decay rate is also observed. We relate these observations to the gate voltage dependant dynamical charge transfer between InSe and GaSe layers.",
-    "related": "/cv/#earlier-research",
-    "relatedLabel": "Earlier experimental research at Case Western Reserve University"
+    "related": "/cv/#xuan-gao-lab",
+    "relatedLabel": "My work in the Xuan Gao Lab at Case Western Reserve University"
   },
   {
     "slug": "wide-aperture-exoplanet-telescope",
@@ -186,11 +182,10 @@
     "arxiv": "1801.00822",
     "primaryClass": "astro-ph.IM",
     "doi": "10.1117/1.JATIS.4.2.024001",
-    "tag": "Astronomical instrumentation",
     "summary": "We proposed the Wide Aperture Exoplanet Telescope (WAET), a fully steerable ground-based telescope with a filled aperture that could exceed 100 meters along one axis. Its optical layout allows a low-rise mount while keeping the direction of gravity fixed relative to key optical components.",
     "description": "The Wide Aperture Exoplanet Telescope (WAET) design could extend a filled aperture beyond 100 meters along one axis while retaining full steerability.",
     "abstract": "The Wide Aperture Exoplanet Telescope (WAET) is a ground-based optical telescope layout in which one dimension of a filled aperture can be made very, very large (beyond 100 m) at low cost and complexity. With an unusual beam path but an otherwise-conventional optics, we obtain a fully-steerable telescope on a low-rise mount with a fixed gravity vector on key components. Numerous design considerations and scaling laws suggest that WAET can be far less expensive than other giant segmented mirror telescopes.",
-    "related": "/cv/#earlier-research",
-    "relatedLabel": "Earlier telescope-design research at Case Western Reserve University"
+    "related": "/cv/#benjamin-monreal-lab",
+    "relatedLabel": "My work in the Benjamin Monreal Lab at Case Western Reserve University"
   }
 ]

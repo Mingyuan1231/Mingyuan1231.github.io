@@ -104,6 +104,8 @@ for (const [section, dates] of [[cvPapers, cvGroups.map(m=>m[1])], [cvTalks, tal
 }
 const publications = await readFile(path.join(root,'publications','index.html'),'utf8');
 const research = await readFile(path.join(root,'research','index.html'),'utf8');
+assert.doesNotMatch(publications + research,/class="(?:eyebrow|lead)"/);
+assert.ok(research.includes('QuantumClifford.jl'));
 for (const file of pages.filter(file => file.startsWith(path.join(root,'research') + path.sep))) {
   const html = await readFile(file,'utf8');
   const schema = schemaOf(html);
@@ -129,6 +131,13 @@ for (const p of papers) {
     assert.equal(new URL('.',url).href,`${origin}/publications/${p.slug}/`);
   }
   assert.equal((html.match(/name="citation_author"/g)||[]).length,p.authors.length);
+  assert.doesNotMatch(html,/class="breadcrumb"|<h2>Related research<\/h2>| · Published<\/p>/);
+  if (p.related) assert.ok(html.includes(`href="${p.related}"`),`Missing related work for ${p.slug}`);
+  if (p.related?.startsWith('/cv/#')) {
+    const id = p.related.split('#')[1];
+    const lab = cv.split(`<li class="record" id="${id}">`)[1]?.split('</li>')[0];
+    assert.ok(lab?.includes(`href="/publications/${p.slug}/"`),`Wrong CV research entry for ${p.slug}`);
+  }
   assert.ok(html.includes(`content="${p.doi}"`));
   const citation = await readFile(path.join(root,'publications',p.slug,'citation.bib'),'utf8');
   assert.ok(citation.includes(p.authors.join(' and ')));
@@ -151,6 +160,7 @@ for (const p of papers) {
     }
   }
   if (p.slug === 'lu-to-css' || p.slug === 'lc-to-css') {
+    assert.ok(html.includes(`<p class="eyebrow">${p.tag}</p>`));
     const section = research.split(`<article id="${p.slug}">`)[1]?.split('</article>')[0];
     assert.ok(section?.includes(`href="${arxiv}">${p.tag} (arXiv:${p.arxiv})</a>`),`Incorrect source for ${p.slug}`);
     assert.deepEqual(p.implementations.map(repo=>repo.language),['Python','Julia']);

@@ -12,7 +12,6 @@
     <article id="lc-to-css">
       <p class="project-status">Preprint · <a href="https://arxiv.org/abs/2610.28737">LC to CSS (arXiv:2610.28737)</a></p>
       <h2><a href="/publications/lc-to-css/">Local Clifford equivalence to CSS codes</a></h2>
-      <h3>Can single-qubit Clifford gates reveal hidden CSS structure?</h3>
       <p>In the LC-to-CSS problem, we are given a stabilizer code and must find a basis in which its checks separate into pure X and pure Z checks. Stefan Krastanov and I developed a deterministic polynomial-time algorithm that decides whether such a local Clifford basis exists and constructs the gates and checks when it does. The conversion preserves the code parameters and the sparsity of quantum low-density parity-check (qLDPC) codes.</p>
       <p>The input is a set of stabilizer generators, which may be redundant. A single choice of Pauli axes on each qubit must work across all checks. We reduced this search to affine equations over the binary field. For graph states, the same method finds a bipartite graph in the local-complementation orbit whenever one exists.</p>
     </article>
@@ -38,8 +37,7 @@
   </div>
 
   <section id="future-directions">
-    <p class="project-status">Future directions</p>
-    <h2>Quantum resource and circuit design</h2>
+    <h2>Future directions</h2>
     <h3 id="distributed-resources">Resource design for quantum networks and error correction</h3>
     <p>I aim to tailor the generation and delivery of logical entanglement to the distributed operations it supports. I plan to study how differences in link quality and finite quantum memories affect the scheduling of probabilistic entanglement generation. For error correction, I want to optimize ancillary states according to how their errors affect syndrome measurements and logical error rates.</p>
     <h3 id="qec-co-design">Hardware-aware syndrome extraction</h3>
@@ -49,9 +47,9 @@
   <section id="methods">
     <h2>Methods & software</h2>
     <ul>
-      <li><a href="https://github.com/Mingyuan1231/GraphStatePartialDistillation">GraphStatePartialDistillation</a> includes the Julia implementation of PairMoment, benchmark data, and Python scripts to reproduce the figures and tables.</li>
-      <li><a href="https://github.com/Mingyuan1231/LUtoCSS">LUtoCSS (Python)</a> and <a href="https://github.com/Mingyuan1231/LUEquivalence.jl">LUEquivalence.jl (Julia)</a> implement my <a href="/publications/lu-to-css/">algorithms for LU equivalence and LU-to-CSS conversion</a>. Both provide <code>lu_equivalence</code> to compare two stabilizer codes. To find a CSS representative, use <code>to_css</code> in Python or <code>lu_to_css</code> in Julia. The Julia package accepts QuantumClifford.jl stabilizers directly.</li>
-      <li><a href="https://github.com/Mingyuan1231/LCtoCSS">LCtoCSS (Python)</a> and <a href="https://github.com/Mingyuan1231/LCtoCSS.jl">LCToCSS.jl (Julia)</a> implement the <a href="/publications/lc-to-css/">LC-to-CSS algorithm</a> I developed with Stefan Krastanov. The Python repository includes classification certificates and scripts from the paper. In Julia, <code>lc_to_css</code> accepts QuantumClifford.jl stabilizers.</li>
+      <li><a href="https://github.com/Mingyuan1231/GraphStatePartialDistillation">GraphStatePartialDistillation</a> implements PairMoment in Julia to select the order of stabilizer checks in partial graph-state distillation.</li>
+      <li><a href="https://github.com/Mingyuan1231/LUtoCSS">LUtoCSS (Python)</a> and <a href="https://github.com/Mingyuan1231/LUEquivalence.jl">LUEquivalence.jl (Julia)</a> implement my <a href="/publications/lu-to-css/">algorithms for LU equivalence and LU-to-CSS conversion</a>.</li>
+      <li><a href="https://github.com/Mingyuan1231/LCtoCSS">LCtoCSS (Python)</a> and <a href="https://github.com/Mingyuan1231/LCtoCSS.jl">LCToCSS.jl (Julia)</a> implement the <a href="/publications/lc-to-css/">LC-to-CSS algorithm</a> I developed with Stefan Krastanov. Both LCToCSS.jl and LUEquivalence.jl accept QuantumClifford.jl stabilizers directly.</li>
       <li><a href="https://github.com/Mingyuan1231/GHZ_Preserving">GHZPreserving.jl</a> simulates and optimizes GHZ-preserving circuits.</li>
       <li><a href="https://github.com/Mingyuan1231/GraphPreserving">GraphPreserving</a> is a Julia package for representing and simulating graph-preserving Clifford operations.</li>
       <li><a href="https://github.com/qojulia/QuantumOptics.jl">QuantumOptics.jl</a> includes Gaussian quantum-optics tools for beam splitters, squeezing, loss channels, and covariance-matrix transformations.</li>

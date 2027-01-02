@@ -151,8 +151,9 @@ function paperList(entries = papers) {
     </article>`;
   }).join('');
 }
-function heading(kicker,title,intro='') {
-  return `<div class="page-top"><p class="eyebrow">${kicker}</p><h1>${title}</h1>${intro ? `<p class="lead">${intro}</p>` : ''}</div>`;
+function heading(title, intro='', kicker='') {
+  const label = kicker ? `<p class="eyebrow">${esc(kicker)}</p>` : '';
+  return `<div class="page-top">${label}<h1>${esc(title)}</h1>${intro ? `<p class="lead">${esc(intro)}</p>` : ''}</div>`;
 }
 function paperUrl(p) {
   return p.useArxivLink ? arxivUrl(p) : `https://doi.org/${p.doi}`;
@@ -176,7 +177,7 @@ await page('/', 'Mingyuan Wang | Quantum Information · UMass Amherst',
   '',{'@type':'ProfilePage',name:'Mingyuan Wang — academic profile',url:absolute('/'),mainEntity:person});
 
 await page('/publications/','Publications | Mingyuan Wang','Papers and code by Mingyuan Wang on stabilizer codes, CSS conversion, and GHZ and graph-state distillation, with earlier work in materials physics and astronomy.',
-  `${heading('Research output','Publications','Work in quantum information, with earlier publications in condensed-matter physics and astronomical instrumentation.')}
+  `${heading('Publications')}
   <section class="section"><div class="section-head"><h2>Preprints</h2></div>${paperList(papers.filter(p => p.status === 'Preprint'))}</section>
   <section class="section"><div class="section-head"><h2>Journal articles</h2></div>${paperList(papers.filter(p => p.journal || p.acceptedBy))}</section>`);
 
@@ -207,11 +208,10 @@ for (const p of papers) {
   }
   await page(route,`${p.title} | Mingyuan Wang`,p.description,
     `<div class="page-top paper-head">
-      <p class="breadcrumb"><a href="/publications/">Publications</a> / ${p.date.slice(0,4)}</p>
-      <p class="eyebrow">${p.tag}</p>
+      ${p.tag ? `<p class="eyebrow">${esc(p.tag)}</p>` : ''}
       <h1>${esc(p.title)}</h1>
       <p class="authors">${authors(p)}</p>
-      <p class="paper-meta">${p.journal ? `${publicationVenue(p)} · ` : ''}<time datetime="${p.date}">${longDate(p.date)}</time> · ${esc(paperStatus(p))}</p>
+      <p class="paper-meta">${p.journal ? `${publicationVenue(p)} · ` : ''}<time datetime="${p.date}">${longDate(p.date)}</time>${p.journal ? '' : ` · ${esc(paperStatus(p))}`}</p>
       ${resources(p, { onDetailPage: true })}
     </div>
     <article class="prose">
@@ -219,30 +219,29 @@ for (const p of papers) {
       ${renderExample(p.example)}
       <h2 id="cite">Cite this work</h2>
       <p>${esc(p.authors.join(', '))}. <em>${esc(p.title)}</em>. ${publicationReference(p)}. ${citationDoi}.</p>
-      <h2>Related research</h2>
-      <p><a href="${p.related || '/research/entanglement-distillation/'}">${esc(p.relatedLabel || 'Entanglement distillation: from GHZ states to graph states')}</a></p>
+      ${p.related ? `<p><a href="${esc(p.related)}">${esc(p.relatedLabel)}</a></p>` : ''}
     </article>`,meta,
     {'@type':'ScholarlyArticle','@id':absolute(route),url:absolute(route),headline:p.title,name:p.title,author:p.authors.map(a=>a===config.name ? person : {'@type':'Person',name:a}),datePublished:p.date,description:p.description,...(p.abstract ? {abstract:p.abstract,...(p.abstractLicense ? {license:p.abstractLicense} : {})} : {}),creativeWorkStatus:p.status,identifier:[{'@type':'PropertyValue',propertyID:'DOI',value:p.doi},{'@type':'PropertyValue',propertyID:'arXiv',value:p.arxiv}],sameAs:publicationSource(p),...publicationSchema});
   await writeFile(path.join(out,route.slice(1),'citation.bib'),bib(p));
 }
 
 await page('/research/','Research | Mingyuan Wang','Mingyuan Wang studies local equivalence of stabilizer codes, conversion to CSS form, and multipartite entanglement distillation for quantum networks.',
-  `${heading('Quantum information','Research','Structure, noise, and finite resources in quantum information processing.')}${await content('research')}`);
+  `${heading('Research')}${await content('research')}`);
 
 await page('/research/entanglement-distillation/','Entanglement Distillation: GHZ & Graph States | Mingyuan Wang','How GHZ-preserving gates speed up circuit searches and how local complementation orbits let one purification circuit serve many graph states.',
-  `${heading('Research overview','Entanglement distillation','How can we purify GHZ and graph states with noisy gates and limited memory?')}${await content('entanglement-distillation')}`);
+  `${heading('Entanglement distillation','How can we purify GHZ and graph states with noisy gates and limited memory?')}${await content('entanglement-distillation')}`);
 
 await page('/research/sequence-control/','Check Order in Partial Graph-State Distillation | Mingyuan Wang','How the order of stabilizer checks changes graph-state fidelity and the number of auxiliary qubits consumed in partial distillation.',
-  `${heading('Entanglement distillation','Check order in partial graph-state distillation','How can the same checks improve a graph state in one order and degrade it in another?')}${await content('sequence-control')}`);
+  `${heading('Check order in partial graph-state distillation')}${await content('sequence-control')}`);
 
 await page('/research/graph-state-synthesis/','Resource-Constrained Graph-State Synthesis | Mingyuan Wang','Ongoing research on reachable error distributions in graph-state synthesis using noisy resource states and fusion operations, with task-aware optimization goals.',
-  `${heading('Current research','Resource-constrained graph-state synthesis','Shaping the errors seen by downstream quantum protocols.')}${await content('graph-state-synthesis')}`);
+  `${heading('Resource-constrained graph-state synthesis')}${await content('graph-state-synthesis')}`);
 
 const cvStyle = await readFile(path.join(root,'content/cv.css'),'utf8');
 await page('/cv/','Academic CV & Contact | Mingyuan Wang','CV and contact information for Mingyuan Wang, Physics PhD candidate at UMass Amherst. Research on stabilizer codes and entanglement distillation, publications, and selected talks.',
   renderCv(academic, papers, {esc, config, arxivLink, publicationSource}), `<style>\n${cvStyle}</style>\n`);
 
-await page('/404.html','Page Not Found | Mingyuan Wang','The requested page could not be found.',`${heading('404','Page not found','The page may have moved or the address may be incorrect.')}<div class="prose"><p><a href="/">Return to the homepage</a> or <a href="/publications/">browse publications</a>.</p></div>`);
+await page('/404.html','Page Not Found | Mingyuan Wang','The requested page could not be found.',`${heading('Page not found','The page may have moved or the address may be incorrect.','404')}<div class="prose"><p><a href="/">Return to the homepage</a> or <a href="/publications/">browse publications</a>.</p></div>`);
 await writeFile(path.join(out,'.nojekyll'),'');
 await writeFile(path.join(out,'robots.txt'),origin ? `User-agent: *\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n');
 if (origin) {

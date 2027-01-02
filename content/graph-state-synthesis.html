@@ -1,15 +1,13 @@
 <article class="prose">
-  <p class="project-status">Ongoing research</p>
   <p>I study how to assemble a target graph state from a limited set of noisy resource states and fusion operations. My goal is to choose a construction that reduces the errors most likely to disrupt the next stage of a quantum protocol.</p>
 
-  <h2>Why can the same target graph have different error distributions?</h2>
+  <h2>Error distributions for a fixed graph</h2>
   <p>Different decompositions and fusion plans may produce the same ideal target graph. Under noise, those construction choices can yield different local error rates, spatial patterns, and correlations. My current work asks which error distributions are reachable for a given resource library and noise model, and how graph topology and resource constraints restrict those possibilities.</p>
 
-  <h2>What makes synthesis task-aware?</h2>
-  <p>A resource should be assessed through the protocol that will use it. Quantum error correction, measurement-based computation, and quantum-network tasks may respond differently to errors with similar total probability but different spatial or correlation structure.</p>
-  <p>I am developing ways to choose decompositions and fusion plans according to downstream cost. The aim is to shape the effective noise seen by the next stage of the architecture, rather than optimizing preparation in isolation.</p>
+  <h2>Task-aware graph-state synthesis</h2>
+  <p>Two graph states with the same fidelity can have different patterns of correlated errors. Those patterns can affect quantum error correction, measurement-based computation, and quantum-network protocols differently. I am studying how to choose decompositions and fusion plans based on the cost of those errors in the protocol that uses the state.</p>
 
-  <h2>Where is this work heading?</h2>
+  <h2>Open problems</h2>
   <p>I plan to extend the synthesis framework to heterogeneous network links, finite memories, probabilistic entanglement generation, and scheduling. For error correction, I want to study ancillary resources through the effective syndrome and logical-error models they induce.</p>
   <p>For distributed systems, I want to understand which resource errors most affect the <a href="/research/#distributed-resources">delivery of logical entanglement</a>. I also plan to explore how choosing among locally Clifford-equivalent graph states can reduce the cost of <a href="/research/#qec-co-design">syndrome extraction on a given hardware layout</a>.</p>
 
