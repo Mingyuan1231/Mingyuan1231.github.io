@@ -1,6 +1,7 @@
 [
   {
     "slug": "sequence-dependence",
+    "topics": ["Partial graph-state distillation", "Stabilizer check order", "PairMoment"],
     "title": "Sequence Dependence in the Partial Distillation of Graph States",
     "authors": [
       "Mingyuan Wang"
@@ -25,6 +26,7 @@
   },
   {
     "slug": "lu-to-css",
+    "topics": ["Stabilizer codes", "Local-unitary equivalence", "CSS codes"],
     "title": "Local-unitary equivalence and CSS representatives of stabilizer codes",
     "authors": [
       "Mingyuan Wang"
@@ -51,6 +53,7 @@
   },
   {
     "slug": "lc-to-css",
+    "topics": ["Stabilizer codes", "Local Clifford equivalence", "CSS codes"],
     "title": "Local Clifford equivalence to CSS codes: Polynomial-time classification and conversion",
     "authors": [
       "Mingyuan Wang",
@@ -79,6 +82,7 @@
   },
   {
     "slug": "graph-state-purification",
+    "topics": ["Graph states", "Entanglement distillation", "Local Clifford orbits"],
     "title": "Efficient Graph State Purification with Factorized Graph-Preserving Operations across Local Clifford Orbits",
     "authors": [
       "Mingyuan Wang",
@@ -96,7 +100,7 @@
       { "name": "GraphPreserving", "language": "Julia", "url": "https://github.com/Mingyuan1231/GraphPreserving" }
     ],
     "summary": "A purification circuit designed for one graph state can be adapted to every graph state in its local Clifford orbit by changing local bases. We search for circuits using minimum-edge representatives and factorized graph-preserving operations. In finite-size simulations with gate and measurement noise, optimized circuits can outperform standard recurrence protocols.",
-    "description": "Mingyuan Wang and colleagues show how the choice of graph in a local complementation (LC) orbit affects the gates available for graph-state purification.",
+    "description": "Mingyuan Wang and colleagues show how to adapt one entanglement distillation circuit to every graph state in a local Clifford (LC) orbit.",
     "example": {
       "heading": "Choosing a graph within an LC orbit",
       "text": "Graph states in the same local Clifford (LC) orbit represent the same entanglement resource. Their graphs can differ in how many leaves they have and whether they are bipartite. These features determine which graph-preserving gates we can use for entanglement distillation. A graph with a larger set of available gates can yield a better purification circuit. We can then adapt that circuit to every graph state in the orbit by changing local bases."
@@ -107,6 +111,7 @@
   },
   {
     "slug": "ghz-preserving-gates",
+    "topics": ["GHZ states", "Entanglement distillation", "GHZ-preserving gates"],
     "title": "GHZ-Preserving Gates and Optimized Distillation Circuits",
     "authors": [
       "Mingyuan Wang",
@@ -139,6 +144,7 @@
   },
   {
     "slug": "inse-gase-heterostructures",
+    "topics": ["InSe/GaSe heterostructures", "Interfacial charge transfer", "Gate-induced hysteresis"],
     "title": "Interfacial Charge Transfer and Gate-Induced Hysteresis in Monochalcogenide InSe/GaSe Heterostructures",
     "authors": [
       "Arvind Shankar Kumar",
@@ -165,6 +171,7 @@
   },
   {
     "slug": "wide-aperture-exoplanet-telescope",
+    "topics": ["Wide Aperture Exoplanet Telescope", "Ground-based telescopes"],
     "title": "Wide Aperture Exoplanet Telescope: a low-cost flat configuration for a 100+ meter ground based telescope",
     "authors": [
       "Benjamin Monreal",

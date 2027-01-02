@@ -32,7 +32,11 @@ const origin = (process.env.SITE_URL || config.url).replace(/\/$/,'');
 const home = await readFile(path.join(root,'index.html'),'utf8');
 const cv = await readFile(path.join(root,'cv','index.html'),'utf8');
 const schemaOf = html => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
-const person = schemaOf(home).mainEntity;
+const homeSchema = schemaOf(home);
+const person = homeSchema.mainEntity;
+assert.equal(homeSchema['@type'],'ProfilePage');
+assert.equal(homeSchema.dateModified,config.lastModified['/']);
+assert.match(home,/<a href="\/research\/entanglement-distillation\/">[^<]+<\/a>/);
 assert.equal(person['@type'],'Person');
 if (origin) assert.equal(person['@id'],`${origin}/#person`);
 for (const url of [config.scholar,config.orcid,config.umassProfile,config.cqnProfile,config.github,config.linkedin,config.wikidata]) {
@@ -104,21 +108,33 @@ for (const [section, dates] of [[cvPapers, cvGroups.map(m=>m[1])], [cvTalks, tal
 }
 const publications = await readFile(path.join(root,'publications','index.html'),'utf8');
 const research = await readFile(path.join(root,'research','index.html'),'utf8');
+assert.equal(schemaOf(publications)['@type'],'CollectionPage');
 assert.doesNotMatch(publications + research,/class="(?:eyebrow|lead)"/);
 assert.ok(research.includes('QuantumClifford.jl'));
+async function checkCitations(html, route) {
+  const schema = schemaOf(html);
+  const paths = new Set([...html.matchAll(/href="(\/publications\/[a-z0-9-]+\/)(?:#[^"]*)?"/g)].map(m=>m[1]));
+  assert.ok(paths.size && schema.citation.length === paths.size, `Mismatched citations in ${route}`);
+  for (const ref of paths) {
+    const article = schemaOf(await readFile(path.join(root,ref,'index.html'),'utf8'));
+    const cited = schema.citation.find(c => c.name === article.name);
+    assert.equal(cited?.sameAs,article.sameAs);
+    assert.equal(cited['@type'],article['@type']);
+    assert.equal(cited['@id'],article['@id']);
+    assert.equal(cited.datePublished,article.datePublished);
+    assert.deepEqual(cited.author.map(a=>a.name),article.author.map(a=>a.name));
+    assert.equal(cited.author.find(a=>a.name===config.name)['@id'],person['@id']);
+  }
+}
+await checkCitations(home,'/');
+await checkCitations(publications,'/publications/');
+await checkCitations(cv,'/cv/');
 for (const file of pages.filter(file => file.startsWith(path.join(root,'research') + path.sep))) {
   const html = await readFile(file,'utf8');
   const schema = schemaOf(html);
   assert.equal(schema.author['@id'],person['@id']);
   assert.ok(schema.about.length && schema.about.every(topic => topic.name && topic['@type'] === 'Thing'));
-  const paths = new Set([...html.matchAll(/href="(\/publications\/[a-z0-9-]+\/)(?:#[^"]*)?"/g)].map(m=>m[1]));
-  assert.ok(paths.size && schema.citation.length === paths.size, `Mismatched research citations in ${file}`);
-  for (const ref of paths) {
-    const article = schemaOf(await readFile(path.join(root,ref,'index.html'),'utf8'));
-    const cited = schema.citation.find(c => c.name === article.name);
-    assert.equal(cited?.sameAs,article.sameAs);
-    assert.equal(cited['@id'],article['@id']);
-  }
+  await checkCitations(html,file);
 }
 assert.equal(new Set(papers.map(p=>p.description)).size,papers.length,'Duplicate paper descriptions');
 for (const p of papers) {
@@ -143,10 +159,7 @@ for (const p of papers) {
   assert.ok(citation.includes(p.authors.join(' and ')));
   const schema = schemaOf(html);
   const arxiv = `https://arxiv.org/abs/${p.arxiv}`;
-  const reference = cvSchema.citation.find(c=>c.name===p.title);
-  for (const key of ['@type','@id','datePublished','sameAs']) assert.equal(reference[key],schema[key]);
-  assert.deepEqual(reference.author.map(a=>a.name),p.authors);
-  assert.equal(reference.author.find(a=>a.name===config.name)['@id'],person['@id']);
+  if (p.topics) assert.deepEqual(schema.about,p.topics.map(name=>({'@type':'Thing',name})));
   if (p.journal) {
     const year = p.date.slice(0,4);
     const row = cvPapers.split(`href="/publications/${p.slug}/"`)[1].split('</li>')[0];
